@@ -2,7 +2,13 @@
 
 **Sistema Integral de Matrícula Universitaria** · Proyecto de Prgramacion Web
 
-Equipo: Magnificos · Integrantes: Cristian David Rivera, Dennis Joseth Flores, Victos Galvez · Fecha: 12 de noviembre del 2026
+Equipo: Magnificos
+
+Integrantes: {  Cristian David Rivera,
+                Dennis Joseth Flores,
+                Victos Galvez}
+
+Fecha: 12 de noviembre del 2026
 
 ## 1. Problema
 
