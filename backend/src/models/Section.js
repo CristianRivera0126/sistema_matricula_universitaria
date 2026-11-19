@@ -28,7 +28,7 @@ const sectionSchema = new Schema(
     periodId: { type: Schema.Types.ObjectId, ref: "Period", required: true },
     // Por ejemplo 0800
     sectionCode: { type: String, required: true, trim: true },
-    teacher: { type: String, trim: true },
+    teacherId: {type: Schema.Types.ObjectId, ref: "Teacher", required: true},
     classroom: { type: String, trim: true },
     capacity: { type: Number, required: true, min: 1 },
     // Cupos libres. Se descuenta de forma atómica al confirmar la matrícula
