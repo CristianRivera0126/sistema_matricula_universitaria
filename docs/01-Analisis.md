@@ -1,14 +1,8 @@
 # Documento de análisis
 
-**Sistema Integral de Matrícula Universitaria** · Proyecto de Prgramacion Web
+**Sistema Integral de Matrícula Universitaria** · Proyecto integrador de Desarrollo Web
 
-Equipo: Magnificos
-
-Integrantes: {  Cristian David Rivera,
-                Dennis Joseth Flores,
-                Victos Galvez}
-
-Fecha: 12 de noviembre del 2026
+Equipo: Magnifico · Integrantes: { Cristian David Rivera, Dennis Joseth Flores, Victos Gálvez} 
 
 ## 1. Problema
 
@@ -27,7 +21,7 @@ Construir una aplicación web full stack que resuelva el flujo académico de mat
 - Construir interfaces responsivas con HTML5, CSS3 y Bootstrap 5, con enfoque mobile-first.
 - Manipular información en el frontend con JavaScript y consumir la API mediante peticiones asíncronas.
 - Diseñar e implementar una API REST con Node.js y Express.
-- Modelar y persistir usuarios, asignaturas, secciones y matrículas en MongoDB.
+- Modelar y persistir usuarios, asignaturas, docentes, secciones y matrículas en MongoDB.
 - Implementar autenticación, autorización por roles y validaciones en cliente y servidor.
 - Aplicar las reglas académicas: cupos, créditos máximos, prerrequisitos, choques de horario y retiro de asignaturas.
 - Generar un comprobante descargable que refleje el estado real de la matrícula.
@@ -38,17 +32,19 @@ Construir una aplicación web full stack que resuelva el flujo académico de mat
 
 - Registro, inicio y cierre de sesión, y perfil del estudiante.
 - Catálogo de asignaturas y secciones con búsqueda y filtros.
+- Catálogo de docentes, que se asignan a las secciones (dato de consulta, cargado con el seed).
 - Selección provisional y confirmación de matrícula con validación de reglas.
 - Consulta de matrícula, retiro de asignaturas y comprobante actualizado.
 - Historial de matrículas y retiros.
-- Administración de asignaturas y secciones (crear, consultar, actualizar y desactivar), y reportes básicos.
+- Administración de asignaturas y secciones (crear, consultar, actualizar y desactivar), con asignación de docente a cada sección, y reportes básicos.
 - Un período académico activo y configurable.
 
 ### 3.2 No incluye
 
 - Pagos reales ni integración con sistemas institucionales externos.
 - Datos personales reales: todos los datos de prueba son ficticios.
-- Rol docente (opcional según los lineamientos).
+- Rol docente con inicio de sesión y funciones propias (opcional según los lineamientos): los docentes existen únicamente como dato de catálogo.
+- Gestión de docentes desde la interfaz (crear, editar o desactivar): se cargan con el seed y se consultan con un endpoint de solo lectura.
 - Aplicación móvil nativa: se entrega una aplicación web responsive con diseño móvil.
 
 ### 3.3 Supuestos y restricciones
@@ -64,8 +60,8 @@ Construir una aplicación web full stack que resuelva el flujo académico de mat
 | Actor | Descripción | Responsabilidades principales |
 | --- | --- | --- |
 | Estudiante | Persona que se matricula en el período activo. | Registrarse e iniciar sesión; consultar y actualizar su perfil; consultar la oferta; armar su selección provisional; confirmar matrícula; consultar su matrícula y créditos; retirar asignaturas dentro del plazo; descargar el comprobante; consultar su historial. |
-| Administrador académico | Persona que gestiona la oferta y el período. | Iniciar sesión con rol administrativo; crear, consultar, actualizar y desactivar asignaturas; crear secciones y asignar docente, horario, aula, cupo y créditos; consultar estudiantes, matrículas y ocupación de cupos; activar o cerrar el período de matrícula; consultar reportes básicos. |
-| Docente (opcional) | Rol previsto por los lineamientos. | No se implementa en esta versión. |
+| Administrador académico | Persona que gestiona la oferta y el período. | Iniciar sesión con rol administrativo; crear, consultar, actualizar y desactivar asignaturas; crear secciones y asignar docente (elegido de una lista), horario, aula, cupo y créditos; consultar estudiantes, matrículas y ocupación de cupos; activar o cerrar el período de matrícula; consultar reportes básicos. |
+| Docente | Persona que dicta una sección. | No es un actor del sistema: no inicia sesión ni realiza acciones. Existe como dato de catálogo asignado a las secciones y se muestra al estudiante en la información de cada sección. |
 
 ## 5. Requisitos funcionales
 
@@ -84,7 +80,7 @@ Todos son obligatorios. La última columna indica el hito del tablero de Trello 
 | RF-09 | Consulta de matrícula | Consultar las asignaturas confirmadas y el total de créditos. | Estudiante | H5 |
 | RF-10 | Retiro de asignatura | Solicitar el retiro dentro del plazo y si se cumplen las reglas, con confirmación previa. | Estudiante | H5 |
 | RF-11 | Actualización de comprobante | Tras un retiro autorizado, el comprobante refleja las asignaturas vigentes y el estado actualizado. | Estudiante | H6 |
-| RF-12 | Administración | Gestionar asignaturas y secciones mediante operaciones CRUD. | Administrador | H6 |
+| RF-12 | Administración | Gestionar asignaturas y secciones mediante operaciones CRUD, asignando a cada sección un docente elegido de una lista. | Administrador | H6 |
 | RF-13 | Control de cupos | No permitir más matriculados que el cupo máximo de una sección. | Sistema | H5 |
 | RF-14 | Historial | Conservar un registro de matrículas y retiros para consultar los movimientos del estudiante. | Estudiante | H5 |
 | RF-15 | Manejo de errores | Informar errores de validación, conflictos, falta de cupo y fallos de comunicación sin bloquear la interfaz. | Sistema | H5 |
@@ -119,7 +115,7 @@ Se validan en el backend. Las violaciones de reglas se responden con un conflict
 | RN-09 | Toda matrícula confirmada tiene un identificador único y una fecha de confirmación. |
 | RN-10 | El total de créditos y el comprobante se recalculan después de cada cambio. |
 | RN-11 | Las operaciones sobre cupos evitan sobreasignaciones por concurrencia. |
-| RN-12 | El administrador no elimina físicamente información referenciada por matrículas: la desactiva. |
+| RN-12 | El administrador no elimina físicamente información referenciada por matrículas ni por secciones: la desactiva. |
 
 Parámetros configurables: máximo de créditos, fechas de matrícula y retiro, y estado abierto o cerrado del período.
 
@@ -128,7 +124,7 @@ Parámetros configurables: máximo de créditos, fechas de matrícula y retiro, 
 ### 8.1 Matrícula (flujo principal)
 
 1. El estudiante inicia sesión.
-2. Explora la oferta y selecciona secciones; el sistema muestra cupos, horarios y créditos.
+2. Explora la oferta y selecciona secciones; el sistema muestra cupos, docente, horarios y créditos.
 3. Revisa su selección provisional y el sistema le indica conflictos (choques, créditos, cupos).
 4. Confirma la matrícula.
 5. El backend valida todas las reglas y, si se cumplen, registra la matrícula, descuenta cupos y guarda el evento en el historial.
@@ -161,14 +157,15 @@ Los mockups móviles están en Figma: https://www.figma.com/design/iN0gilIMjohzS
 
 ## 10. Entidades principales
 
-El detalle de campos y relaciones está en el documento del modelo de datos.
+El detalle de campos y relaciones está en el documento del modelo de datos (`02-modelo-datos.md`).
 
 - **users:** estudiantes y administradores, con rol y credenciales.
 - **careers:** carreras disponibles.
 - **subjects:** asignaturas, con créditos y prerrequisitos.
 - **periods:** períodos académicos, con fechas y estado.
+- **teachers:** docentes, como dato de catálogo asignado a las secciones.
 - **sections:** secciones ofertadas, con docente, horario, aula y cupos.
-- **enrollments:** matrículas confirmadas.
+- **enrollments:** matrículas por estudiante y período.
 - **enrollmentEvents:** historial de matrículas y retiros.
 
 ## 11. Riesgos y mitigación
@@ -179,4 +176,4 @@ El detalle de campos y relaciones está en el documento del modelo de datos.
 | Detección de choques de horario más compleja de lo esperado | Guardar días y horas de forma normalizada (día, inicio y fin) desde el modelo de datos. |
 | Tiempo limitado del equipo | Priorizar los requisitos obligatorios y dejar las funciones extra para el final. |
 | Gestos móviles del diseño difíciles de implementar en web | Ofrecer siempre una alternativa con botones y decidir en la revisión de diseño. |
-| Cambios de reglas por parte del docente | Mantener las reglas centralizadas y configurables. |
+| Cambios de reglas por parte del docente de la clase | Mantener las reglas centralizadas y configurables. |

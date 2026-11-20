@@ -4,11 +4,11 @@ const mongoose = require("mongoose");
 const models = require("../models");
 
 async function main() {
-  if (!process.env.MONGODB_URI) {
-    throw new Error("Falta la variable MONGODB_URI en el archivo .env");
+  if (!process.env.MONGO_URI) {
+    throw new Error("Falta la variable MONGO_URI en el archivo .env");
   }
 
-  await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
+  await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 5000 });
   console.log("Conectado a:", mongoose.connection.name);
 
   for (const Model of Object.values(models)) {
