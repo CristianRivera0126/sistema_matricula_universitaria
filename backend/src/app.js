@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const AppError = require("./utils/AppError");
 const {responderOk, responderError } = require("./utils/respuestas");
+const routes = require("./routes");
 
 const app = express();
 
@@ -12,6 +13,9 @@ app.use(express.json());
 app.get("/api/health", (req, res) => {
   responderOk(res, null,  "API de matrícula funcionando" );
 });
+
+//Todas las rutas de los módulos
+app.use("/api",routes)
 
 // Ruta no encontrada
 app.use((req, res) => {
