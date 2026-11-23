@@ -2,7 +2,7 @@
 
 **Sistema Integral de Matrícula Universitaria** · MongoDB con Mongoose
 
-Equipo: Magnificos · Versión 2 ·
+Equipo: Magnifico
 
 ## 1. Resumen
 
