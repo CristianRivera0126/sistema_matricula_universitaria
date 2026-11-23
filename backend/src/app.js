@@ -1,5 +1,7 @@
 const express = require("express");
 const cors = require("cors");
+const AppError = require("./utils/AppError");
+const {responderOk, responderError } = require("./utils/respuestas");
 
 const app = express();
 
@@ -8,21 +10,17 @@ app.use(express.json());
 
 // Ruta de prueba para comprobar que la API está viva
 app.get("/api/health", (req, res) => {
-  res.json({ ok: true, mensaje: "API de matrícula funcionando" });
+  responderOk(res, null,  "API de matrícula funcionando" );
 });
 
 // Ruta no encontrada
 app.use((req, res) => {
-  res.status(404).json({ ok: false, mensaje: "Ruta no encontrada" });
+  responderError(res,new AppError("Ruta no encontrada", 404));
 });
 
 // Manejador de errores
 app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(err.status || 500).json({
-    ok: false,
-    mensaje: err.message || "Error interno del servidor",
-  });
+  responderError(res, err);
 });
 
 module.exports = app;
