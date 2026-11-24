@@ -11,6 +11,50 @@ const registrar = async (req, res) => {
   }
 };
 
+const iniciarSesion = async (req, res) => {
+  try {
+    const resultado = await authService.iniciarSesion(req.body || {});
+
+    responderOk(res, resultado, "Inicio de sesión correcto");
+  } catch (error) {
+    responderError(res, error);
+  }
+};
+
+const obtenerPerfil = async (req, res) => {
+  try {
+    const perfil = await authService.obtenerPerfil(req.usuario._id);
+
+    responderOk(res, perfil, "Perfil obtenido correctamente");
+  } catch (error) {
+    responderError(res, error);
+  }
+};
+
+const actualizarPerfil = async (req, res) => {
+  try {
+    const perfil = await authService.actualizarPerfil(req.usuario._id, req.body || {});
+
+    responderOk(res, perfil, "Perfil actualizado correctamente");
+  } catch (error) {
+    responderError(res, error);
+  }
+};
+
+const cambiarPassword = async (req, res) => {
+  try {
+    await authService.cambiarPassword(req.usuario._id, req.body || {});
+
+    responderOk(res, null, "Contraseña actualizada correctamente");
+  } catch (error) {
+    responderError(res, error);
+  }
+};
+
 module.exports = {
   registrar,
+  iniciarSesion,
+  cambiarPassword,
+  obtenerPerfil,
+  actualizarPerfil,
 };
