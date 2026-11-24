@@ -1,15 +1,49 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+/* Paleta de los mockups de Figma */
 :root {
-  --ink: #17213b;
-  --muted: #77819a;
-  --primary: #5b65e8;
-  --primary-dark: #454fc9;
-  --line: #e9ecf5;
-  --page: #f5f6fc;
+  --ink: #1f1b2d;
+  --muted: #6f6a7e;
+  --primary: #6c5ce7;
+  --primary-dark: #5748d4;
+  --primary-soft: #ece9ff;
+  --page: #fbf8f4;
+  --surface: #ffffff;
+  --line: #eae4dc;
+  --success: #1faf7b;
+  --success-soft: #ddf5ea;
+  --danger: #e5484d;
+  --danger-soft: #fde8e9;
+  --warning: #f5a524;
+  --warning-soft: #fff0d2;
+  --accent: #ff7a59;
+
+  /* Variables de Bootstrap */
+  --bs-body-font-family: "Plus Jakarta Sans", sans-serif;
+  --bs-body-color: var(--ink);
+  --bs-body-bg: var(--page);
+  --bs-primary: var(--primary);
+  --bs-primary-rgb: 108, 92, 231;
+  --bs-primary-bg-subtle: var(--primary-soft);
+  --bs-primary-text-emphasis: var(--primary-dark);
+  --bs-success: var(--success);
+  --bs-success-rgb: 31, 175, 123;
+  --bs-danger: var(--danger);
+  --bs-danger-rgb: 229, 72, 77;
+  --bs-secondary-color: var(--muted);
+  --bs-border-color: var(--line);
+  --bs-link-color: var(--primary);
+  --bs-link-hover-color: var(--primary-dark);
 }
 
 body {
   background: var(--page);
   color: var(--ink);
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.text-secondary {
+  color: var(--muted) !important;
 }
 
 .btn-primary {
@@ -17,11 +51,41 @@ body {
   --bs-btn-border-color: var(--primary);
   --bs-btn-hover-bg: var(--primary-dark);
   --bs-btn-hover-border-color: var(--primary-dark);
+  --bs-btn-active-bg: var(--primary-dark);
+  --bs-btn-active-border-color: var(--primary-dark);
+  --bs-btn-disabled-bg: var(--primary);
+  --bs-btn-disabled-border-color: var(--primary);
+  font-weight: 600;
+  border-radius: 12px;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--primary);
+  --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-bg: var(--primary);
+  --bs-btn-hover-border-color: var(--primary);
+  --bs-btn-active-bg: var(--primary);
+  --bs-btn-active-border-color: var(--primary);
+  font-weight: 600;
+  border-radius: 12px;
+}
+
+.form-control,
+.form-select {
+  border-color: var(--line);
+  border-radius: 12px;
+  padding: 0.65rem 0.85rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 0.2rem rgba(108, 92, 231, 0.18);
 }
 
 .app-navbar {
-  background: #171d3a;
-  box-shadow: 0 4px 18px rgba(19, 27, 63, 0.12);
+  background: var(--ink);
+  box-shadow: 0 4px 18px rgba(31, 27, 45, 0.12);
 }
 
 .brand-mark {
@@ -42,10 +106,17 @@ body {
 }
 
 .content-panel {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: 24px;
+}
+
+.section-kicker {
+  font-size: 0.75rem;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  color: var(--primary);
 }
 
 /* Pantallas de login y registro */
@@ -59,9 +130,9 @@ body {
 .auth-card {
   width: 100%;
   max-width: 420px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 24px;
   padding: 32px 24px;
-  box-shadow: 0 16px 40px rgba(51, 61, 151, 0.1);
+  box-shadow: 0 16px 40px rgba(108, 92, 231, 0.1);
 }
