@@ -80,3 +80,28 @@ function mostrarAlerta(idContenedor, mensaje, tipo = "danger") {
 
     contenedor.appendChild(alerta)
 }
+
+//Evitar que el texto de la base de datos se interprete como HTML
+function escaparHtml(texto){
+    return String(texto ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g,"&#39;")
+}
+
+const DIAS_SEMANA = ["","Lun","Mar","Mié","Jue","Vie","Sáb","Dom"]
+
+function minutosAHora(minutos){
+    const horas = String(Math.floor(minutos / 60)).padStart(2,"0")
+    const mins = String(minutos % 60).padStart(2, "0")
+    return `${horas}:${mins}`
+}
+
+function formatearHorario(horario){
+    return horario
+        .map((bloque) => `${DIAS_SEMANA[bloque.day]}
+    ${minutosAHora(bloque.startMin)}-${minutosAHora(bloque.endMin)}`)
+    .join(" . ")
+}
