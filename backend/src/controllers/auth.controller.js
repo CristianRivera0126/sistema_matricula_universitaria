@@ -1,4 +1,4 @@
-const authService = require("../services/service");
+const authService = require("../services/auth.service");
 const { responderOk, responderError } = require("../utils/respuestas");
 
 const registrar = async (req, res) => {
