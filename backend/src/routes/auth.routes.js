@@ -2,7 +2,7 @@ const express = require("express");
 
 const router = express.Router();
 
-const authController = require("../controllers/controller");
+const authController = require("../controllers/auth.controller");
 const { autenticar } = require("../middlewares/auth");
 
 // Rutas públicas
