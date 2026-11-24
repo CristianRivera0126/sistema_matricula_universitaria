@@ -1,9 +1,12 @@
 const mongoose = require("mongoose");
 const Career = require("../models/Career");
 const Subject = require("../models/Subject");
+const Teacher = require("../models/Teacher");
+const Period = require("../models/Period");
+const Section = require("../models/Section");
 const AppError = require("../utils/AppError");
 
-// Carreras activas, ordenadas por nombre
+// Carreras activas, ordenadas por nombre.
 const obtenerCarreras = async () => {
   return Career.find({ isActive: true })
     .select("code name")
@@ -62,7 +65,49 @@ const obtenerAsignaturaPorId = async (id) => {
   return asignatura;
 };
 
+// Docentes activos
+const obtenerDocentes = async () => {
+  return Teacher.find({ isActive: true })
+    .select("firstName lastName email department")
+    .sort({ lastName: 1, firstName: 1 })
+    .lean();
+};
+
+// Período con la matrícula abierta
+const obtenerPeriodoActual = async () => {
+  const periodo = await Period.findOne({ status: "open" }).lean();
+
+  if (!periodo) {
+    throw new AppError("No hay un período de matrícula abierto", 404);
+  }
+
+  return periodo;
+};
+
+// RF-05: secciones activas del período abierto, con cupos, horario y docente
+const obtenerSecciones = async (filtros = {}) => {
+  const periodo = await obtenerPeriodoActual();
+
+  const consulta = { periodId: periodo._id, isActive: true };
+
+  if (filtros.subjectId) {
+    if (!mongoose.Types.ObjectId.isValid(filtros.subjectId)) {
+      throw new AppError("La asignatura indicada no es válida", 400);
+    }
+    consulta.subjectId = filtros.subjectId;
+  }
+
+  return Section.find(consulta)
+    .populate("subjectId", "code name credits")
+    .populate("teacherId", "firstName lastName")
+    .sort({ sectionCode: 1 })
+    .lean();
+};
+
 module.exports = {
+  obtenerDocentes,
+  obtenerPeriodoActual,
+  obtenerSecciones,
   obtenerCarreras,
   obtenerAsignaturas,
   obtenerAsignaturaPorId,

@@ -11,5 +11,8 @@ router.get("/careers", catalogController.obtenerCarreras);
 // requieren token
 router.get("/subjects", autenticar, catalogController.obtenerAsignaturas);
 router.get("/subjects/:id", autenticar, catalogController.obtenerAsignaturaPorId);
+router.get("/teachers", autenticar, catalogController.obtenerDocentes);
+router.get("/periods/current", autenticar, catalogController.obtenerPeriodoActual);
+router.get("/sections", autenticar, catalogController.obtenerSecciones);
 
 module.exports = router;
