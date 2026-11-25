@@ -105,3 +105,50 @@ function formatearHorario(horario){
     ${minutosAHora(bloque.startMin)}-${minutosAHora(bloque.endMin)}`)
     .join(" . ")
 }
+
+//Barra de Navegación
+
+const MENU = [
+    {id: "inicio", texto: "Inicio", icono: "bi-house", pagina: " inicio.html"},
+    { id: "explorar", texto: "Explorar", icono: "bi-search", pagina: "explorar.html" },
+    { id: "seleccion", texto: "Mi selección", icono: "bi-list-check", pagina: "seleccion.html" },
+]
+
+//Dibuja la navbar
+
+function pintarNavbar(activa) {
+    const enlaces = MENU.map((opcion) => `
+        <a href="${opcion.pagina}" class="btn btn-sm ${opcion.id === activa ? "btn-light" : "btn-outline-light"}">
+          <i class="bi ${opcion.icono} me-1"></i>${opcion.texto}
+        </a>`).join("")
+
+    document.getElementById("navbar").innerHTML = `
+    <nav class="navbar navbar-dark app-navbar">
+      <div class="container flex-wrap gap-2">
+        <span class="navbar-brand fw-bold d-flex align-items-center gap-2 mb-0">
+          <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+          Matrícula
+        </span>
+        <div class="d-flex flex-wrap gap-2">
+          ${enlaces}
+          <button class="btn btn-sm btn-outline-light" onclick="cerrarSesion()">
+            <i class="bi bi-box-arrow-right me-1"></i>Salir
+          </button>
+        </div>
+      </div>
+    </nav>`
+}
+
+// Mensaje flotante tipo, "success" o "danger"
+function mostrarToast(mensaje, tipo = "success") {
+    const aviso = document.createElement("div")
+    aviso.className = `toast-msg toast-${tipo}`
+    aviso.setAttribute("role", "status")
+    aviso.textContent = mensaje
+
+    document.body.appendChild(aviso)
+
+    setTimeout(function () {
+        aviso.remove()
+    }, 3500)
+}

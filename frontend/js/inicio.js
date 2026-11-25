@@ -1,5 +1,6 @@
 // sin sesión se vuelve al login
 if (exigirSesion()) {
+    pintarNavbar("inicio")
     cargarInicio()
 }
 
