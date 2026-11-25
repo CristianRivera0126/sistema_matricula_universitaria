@@ -1,6 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
-/* Paleta de los mockups de Figma */
+/* Paleta tomada de los mockups de Figma */
 :root {
   --ink: #1f1b2d;
   --muted: #6f6a7e;
@@ -135,4 +135,51 @@ body {
   border-radius: 24px;
   padding: 32px 24px;
   box-shadow: 0 16px 40px rgba(108, 92, 231, 0.1);
+}
+
+/* Avisos breves */
+.toast-msg {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  left: 16px;
+  max-width: 380px;
+  margin-left: auto;
+  padding: 12px 16px;
+  border-radius: 14px;
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgba(31, 27, 45, 0.25);
+  z-index: 2000;
+}
+
+.toast-success {
+  background: var(--success);
+}
+
+.toast-danger {
+  background: var(--danger);
+}
+
+/* Tarjeta de una asignatura en la selección */
+.item-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.item-card.con-conflicto {
+  border-color: var(--danger);
+  background: #fffafa;
+}
+
+.lista-conflictos {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 0.875rem;
+  margin: 12px 0 0;
+  list-style: none;
 }

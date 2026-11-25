@@ -1,10 +1,11 @@
 let temporizador = null
 
 if (exigirSesion()) {
+    pintarNavbar("explorar")
     cargarAsignaturas("")
 }
 
-// Espera a que el usuario deje de escribir 
+// Espera a que el usuario deje de escribir para no llamar a la API en cada tecla
 function buscar() {
     clearTimeout(temporizador)
 
@@ -67,7 +68,7 @@ function crearTarjeta(asignatura) {
     </div>`
 }
 
-// Muestra u oculta las secciones de una asignatura.
+// Muestra u oculta las secciones de una asignatura. Se piden a la API solo la primera vez
 async function verSecciones(idAsignatura) {
     const contenedor = document.getElementById(`secciones-${idAsignatura}`)
 
@@ -116,5 +117,24 @@ function crearSeccion(seccion) {
         <div><i class="bi bi-clock me-1"></i>${escaparHtml(formatearHorario(seccion.schedule))}</div>
         <div><i class="bi bi-geo-alt me-1"></i>${escaparHtml(seccion.classroom || "Sin aula")}</div>
       </div>
+      <button class="btn btn-primary btn-sm mt-2" onclick="agregarASeleccion('${seccion._id}', this)" ${hayCupo ? "" : "disabled"}>
+        <i class="bi bi-plus-lg me-1"></i>Agregar a mi selección
+      </button>
     </div>`
+}
+
+// Agrega la sección a la selección provisional. No reserva cupo: eso ocurre al confirmar
+async function agregarASeleccion(idSeccion, boton) {
+    boton.disabled = true
+
+    try {
+        await peticion("/enrollments/selection", "POST", { sectionId: idSeccion })
+
+        mostrarToast("Sección agregada a tu selección")
+        boton.innerHTML = '<i class="bi bi-check-lg me-1"></i>En tu selección'
+
+    } catch (error) {
+        mostrarToast(error.message, "danger")
+        boton.disabled = false
+    }
 }
