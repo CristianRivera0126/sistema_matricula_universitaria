@@ -15,4 +15,7 @@ router.post("/selection", enrollmentsController.agregarSeleccion);
 router.get("/selection/check", enrollmentsController.evaluarSeleccion);
 router.delete("/selection/:sectionId", enrollmentsController.quitarSeleccion);
 
+// Confirmación de la selección provisional
+router.post("/confirm", enrollmentsController.confirmarMatricula);
+
 module.exports = router;

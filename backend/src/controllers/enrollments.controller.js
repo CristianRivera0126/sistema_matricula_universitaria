@@ -41,7 +41,18 @@ const evaluarSeleccion = async (req, res) => {
   }
 };
 
+const confirmarMatricula = async (req, res) => {
+  try {
+    const datos = await enrollmentsService.confirmarMatricula(req.usuario);
+
+    responderOk(res, datos, "Matrícula confirmada correctamente");
+  } catch (error) {
+    responderError(res, error);
+  }
+};
+
 module.exports = {
+  confirmarMatricula,
   obtenerMiMatricula,
   agregarSeleccion,
   quitarSeleccion,
