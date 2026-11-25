@@ -9,7 +9,7 @@ const rules = require("./rules.service");
 // Datos de la asignatura que necesitan las reglas
 const ASIGNATURA_PARA_REGLAS = { path: "subjectId", select: "code name credits prerequisiteIds" };
 
-// Período con la matrícula abierta.
+// Período con la matrícula abierta. Si no hay, es un conflicto con la regla RN-02
 async function obtenerPeriodoAbierto() {
   const periodo = await Period.findOne({ status: "open" }).lean();
 
@@ -26,7 +26,7 @@ function validarIdSeccion(sectionId) {
   }
 }
 
-// Código del comprobante
+// Código del comprobante, por ejemplo MAT-2026-004217
 function generarCodigo() {
   const id = new mongoose.Types.ObjectId().toHexString();
   const numero = parseInt(id.slice(-6), 16) % 1000000;
@@ -34,7 +34,7 @@ function generarCodigo() {
   return `MAT-${new Date().getFullYear()}-${String(numero).padStart(6, "0")}`;
 }
 
-// Matrícula del estudiante en el período
+// Matrícula del estudiante en el período, con las secciones separadas por estado
 async function cargarContexto(idEstudiante, periodo) {
   const matricula = await Enrollment.findOne({ studentId: idEstudiante, periodId: periodo._id }).lean();
 
@@ -59,7 +59,7 @@ async function cargarContexto(idEstudiante, periodo) {
   };
 }
 
-// RF-09: la matrícula del estudiante en el período abierto 
+// RF-09: la matrícula del estudiante en el período abierto (o null si aún no tiene)
 const obtenerMiMatricula = async (usuario) => {
   const periodo = await obtenerPeriodoAbierto();
 
@@ -84,7 +84,7 @@ const obtenerMiMatricula = async (usuario) => {
   };
 };
 
-// RF-06: agrega una sección a la selección provisional.
+// RF-06: agrega una sección a la selección provisional. No reserva cupo
 const agregarSeleccion = async (usuario, sectionId) => {
   validarIdSeccion(sectionId);
 
@@ -151,7 +151,7 @@ const quitarSeleccion = async (usuario, sectionId) => {
   return obtenerMiMatricula(usuario);
 };
 
-// RF-06: revisa la selección provisional contra todas las reglas
+// RF-06: revisa la selección provisional contra todas las reglas, sin modificar nada
 const evaluarSeleccion = async (usuario) => {
   const periodo = await obtenerPeriodoAbierto();
   const { confirmadas, seleccionadas } = await cargarContexto(usuario._id, periodo);
@@ -165,7 +165,7 @@ const evaluarSeleccion = async (usuario) => {
   };
 };
 
-// RN-11: descuenta un cupo de forma atómica
+// RN-11: descuenta un cupo de forma atómica. Solo se aplica si todavía queda al menos uno
 async function descontarCupo(idSeccion) {
   const seccion = await Section.findOneAndUpdate(
     { _id: idSeccion, isActive: true, availableSeats: { $gt: 0 } },
@@ -176,7 +176,7 @@ async function descontarCupo(idSeccion) {
   return seccion !== null;
 }
 
-// Devuelve los cupos ya descontados
+// Devuelve los cupos ya descontados, sin superar el cupo máximo de cada sección
 async function devolverCupos(idsSecciones) {
   for (const idSeccion of idsSecciones) {
     await Section.updateOne(
@@ -188,8 +188,8 @@ async function devolverCupos(idsSecciones) {
 
 // RF-07: confirma la selección provisional
 // 1. Evalúa las reglas. Si hay conflictos, responde 409 con la lista y no cambia nada
-// 2. Descuenta los cupos
-// 3. Guarda la matrícula y registra los eventos
+// 2. Descuenta los cupos (es lo único que modifica datos antes de guardar)
+// 3. Guarda la matrícula y registra los eventos. Si algo falla, devuelve los cupos
 const confirmarMatricula = async (usuario) => {
   const periodo = await obtenerPeriodoAbierto();
   const { matricula, confirmadas, seleccionadas } = await cargarContexto(usuario._id, periodo);
@@ -204,7 +204,7 @@ const confirmarMatricula = async (usuario) => {
     throw new AppError("No se pudo confirmar la matrícula", 409, conflictos);
   }
 
-  // Cupos: si una sección se llenó mientras tanto
+  // Cupos: si una sección se llenó mientras tanto, se devuelven las anteriores
   const descontadas = [];
 
   for (const seccion of seleccionadas) {
@@ -226,6 +226,8 @@ const confirmarMatricula = async (usuario) => {
   const ahora = new Date();
 
   try {
+    // Solo cambian los items que siguen en "selected": si dos confirmaciones llegan juntas,
+    // la segunda no encuentra nada que cambiar y se revierte
     const resultado = await Enrollment.updateOne(
       { _id: matricula._id },
       {
@@ -257,7 +259,7 @@ const confirmarMatricula = async (usuario) => {
     );
 
   } catch (error) {
-    // Se deshace lo que se alcanzó a hacer
+    // Se deshace lo que se alcanzó a hacer: cupos y estado de los items
     await devolverCupos(descontadas);
 
     await Enrollment.updateOne(
@@ -278,7 +280,80 @@ const confirmarMatricula = async (usuario) => {
   return obtenerMiMatricula(usuario);
 };
 
+// RF-10: retira una asignatura confirmada, dentro de la fecha límite
+// 1. Verifica la fecha límite (RN-08) y que la asignatura esté confirmada
+// 2. Marca el item como retirado y descuenta sus créditos
+// 3. Devuelve el cupo a la sección y registra el evento WITHDRAWN
+const retirarAsignatura = async (usuario, sectionId) => {
+  validarIdSeccion(sectionId);
+
+  const periodo = await obtenerPeriodoAbierto();
+
+  const fueraDePlazo = rules.reglaFechaRetiro(periodo);
+  if (fueraDePlazo) {
+    throw new AppError(fueraDePlazo, 409);
+  }
+
+  const idSeccion = new mongoose.Types.ObjectId(sectionId);
+
+  const matricula = await Enrollment.findOne({ studentId: usuario._id, periodId: periodo._id }).lean();
+  const item = matricula
+    ? matricula.items.find((i) => String(i.sectionId) === sectionId && i.status === "confirmed")
+    : null;
+
+  if (!item) {
+    throw new AppError("No estás matriculado en esa sección", 404);
+  }
+
+  const ahora = new Date();
+
+  // Solo cambia si el item sigue confirmado
+  const resultado = await Enrollment.updateOne(
+    { _id: matricula._id, items: { $elemMatch: { sectionId: idSeccion, status: "confirmed" } } },
+    {
+      $set: { "items.$.status": "withdrawn", "items.$.withdrawnAt": ahora },
+      $inc: { totalCredits: -item.credits },
+    }
+  );
+
+  if (resultado.modifiedCount === 0) {
+    throw new AppError("Esa asignatura ya fue retirada", 409);
+  }
+
+  try {
+    await devolverCupos([idSeccion]);
+
+    await EnrollmentEvent.create({
+      type: "WITHDRAWN",
+      studentId: usuario._id,
+      enrollmentId: matricula._id,
+      periodId: periodo._id,
+      sectionId: idSeccion,
+      subjectId: item.subjectId,
+      creditsDelta: -item.credits,
+      performedBy: usuario._id,
+      occurredAt: ahora,
+    });
+
+  } catch (error) {
+    // Se deja la asignatura como estaba
+    await Enrollment.updateOne(
+      { _id: matricula._id, items: { $elemMatch: { sectionId: idSeccion, status: "withdrawn" } } },
+      {
+        $set: { "items.$.status": "confirmed" },
+        $unset: { "items.$.withdrawnAt": "" },
+        $inc: { totalCredits: item.credits },
+      }
+    );
+
+    throw error;
+  }
+
+  return obtenerMiMatricula(usuario);
+};
+
 module.exports = {
+  retirarAsignatura,
   confirmarMatricula,
   obtenerMiMatricula,
   agregarSeleccion,
