@@ -18,4 +18,7 @@ router.delete("/selection/:sectionId", enrollmentsController.quitarSeleccion);
 // Confirmación de la selección provisional
 router.post("/confirm", enrollmentsController.confirmarMatricula);
 
+// Retiro de una asignatura confirmada
+router.post("/withdraw", enrollmentsController.retirarAsignatura);
+
 module.exports = router;
