@@ -61,7 +61,18 @@ const retirarAsignatura = async (req,res) => {
     }
 };
 
+const obtenerHistorial = async (req, res) => {
+    try{
+        const eventos = await enrollmentsService.obtenerHistorial(req.usuario);
+
+        responderOk(res, eventos, "Historial obtenido correctamente");
+    } catch(error){
+        responderError(res,error);
+    }
+};
+
 module.exports = {
+  obtenerHistorial,
   retirarAsignatura,  
   confirmarMatricula,
   obtenerMiMatricula,

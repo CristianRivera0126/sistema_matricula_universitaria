@@ -9,6 +9,7 @@ const { autenticar, requerirRol } = require("../middlewares/auth");
 router.use(autenticar, requerirRol("student"));
 
 router.get("/me", enrollmentsController.obtenerMiMatricula);
+router.get("/history", enrollmentsController.obtenerHistorial);
 
 // Selección provisional
 router.post("/selection", enrollmentsController.agregarSeleccion);

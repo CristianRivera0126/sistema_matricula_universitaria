@@ -215,3 +215,24 @@ body {
     padding: 0;
   }
 }
+
+/* Historial */
+.evento-icono {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  font-size: 1.1rem;
+}
+
+.evento-matricula {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.evento-retiro {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
