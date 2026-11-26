@@ -1,4 +1,4 @@
-// Configuración y funciones comunes a todas las pantallas
+// funciones comunes a todas las pantallas
 
 const API_URL = "http://localhost:3000/api";
 
@@ -32,7 +32,7 @@ function exigirSesion() {
     return true
 }
 
-// Hace la petición y devuelve data.datos
+// Hace la petición de la API y devuelve data.datos
 async function peticion(ruta, metodo = "GET", cuerpo = null) {
 
     const headers = { "Content-Type": "application/json" }
@@ -62,7 +62,9 @@ async function peticion(ruta, metodo = "GET", cuerpo = null) {
     }
 
     if (!data.ok) {
-        throw new Error(data.mensaje)
+        const error = new Error(data.mensaje)
+        error.detalle = data.error
+        throw error
     }
 
     return data.datos
@@ -110,8 +112,9 @@ function formatearHorario(horario){
 
 const MENU = [
     {id: "inicio", texto: "Inicio", icono: "bi-house", pagina: " inicio.html"},
-    { id: "explorar", texto: "Explorar", icono: "bi-search", pagina: "explorar.html" },
-    { id: "seleccion", texto: "Mi selección", icono: "bi-list-check", pagina: "seleccion.html" },
+    {id: "explorar", texto: "Explorar", icono: "bi-search", pagina: "explorar.html" },
+    {id: "seleccion", texto: "Mi selección", icono: "bi-list-check", pagina: "seleccion.html" },
+    {id: "matricula", texto: "Mi matricula", incono: "bi-journal-check", pagina: "mi_matricula.html"},
 ]
 
 //Dibuja la navbar
