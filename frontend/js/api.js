@@ -115,6 +115,7 @@ const MENU = [
     {id: "explorar", texto: "Explorar", icono: "bi-search", pagina: "explorar.html" },
     {id: "seleccion", texto: "Mi selección", icono: "bi-list-check", pagina: "seleccion.html" },
     {id: "matricula", texto: "Mi matricula", incono: "bi-journal-check", pagina: "mi_matricula.html"},
+    {id: "comprobante", texto: "Comprobante", icono: "bi-file-earmark-text", pagina: "comprobante.html"}
 ]
 
 //Dibuja la navbar
