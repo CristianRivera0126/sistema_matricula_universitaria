@@ -352,7 +352,18 @@ const retirarAsignatura = async (usuario, sectionId) => {
   return obtenerMiMatricula(usuario);
 };
 
+//RF-14: Historial de matriculas y retiros del estudiante
+const obtenerHistorial = async (usuario) => {
+    return EnrollmentEvent.find({ studentId: usuario._id})
+    .populate("subjectId", "code name")
+    .populate("sectionId","sectionCode")
+    .populate("periodId", "name")
+    .sort({occurredAt: -1})
+    .lean();
+}
+
 module.exports = {
+  obtenerHistorial,
   retirarAsignatura,
   confirmarMatricula,
   obtenerMiMatricula,
