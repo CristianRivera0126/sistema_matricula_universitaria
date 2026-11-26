@@ -189,3 +189,29 @@ body {
   opacity: 0.65;
   background: var(--page);
 }
+
+/* Comprobante */
+.comprobante {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 28px;
+}
+
+/* Al imprimir solo sale el comprobante, sin menú ni botones */
+@media print {
+  #navbar,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+  }
+
+  .comprobante {
+    border: none;
+    border-radius: 0;
+    padding: 0;
+  }
+}

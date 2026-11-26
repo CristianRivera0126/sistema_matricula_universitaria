@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Comprobante · Matrícula Universitaria</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div id="navbar"></div>
+
+    <main class="container py-4">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3 no-print">
+        <div>
+          <div class="section-kicker">MATRÍCULA</div>
+          <h1 class="h3 fw-bold mb-0">Comprobante</h1>
+        </div>
+        <button id="botonImprimir" class="btn btn-primary" onclick="window.print()" disabled>
+          <i class="bi bi-printer me-1"></i> Imprimir o guardar PDF
+        </button>
+      </div>
+
+      <div id="alertArea" class="no-print"></div>
+
+      <div id="cargando" class="text-center py-4 no-print">
+        <div class="spinner-border text-primary" role="status"></div>
+        <span class="ms-2">Generando comprobante...</span>
+      </div>
+
+      <div id="vacio" class="content-panel text-center text-secondary d-none no-print">
+        Aún no tienes asignaturas matriculadas, así que no hay comprobante.
+        <a href="seleccion.html">Ir a Mi selección</a>
+      </div>
+
+      <article id="comprobante" class="comprobante d-none">
+        <header class="d-flex justify-content-between align-items-start gap-3 mb-4">
+          <div>
+            <div class="section-kicker">UNIVERSIDAD</div>
+            <h2 class="h4 fw-bold mb-1">Comprobante de matrícula</h2>
+            <div class="text-secondary" id="periodoComprobante"></div>
+          </div>
+          <div class="text-end">
+            <div class="small text-secondary">Código</div>
+            <div class="fw-bold fs-5" id="codigoComprobante"></div>
+          </div>
+        </header>
+
+        <section class="row g-3 mb-4">
+          <div class="col-6 col-md-3">
+            <div class="small text-secondary">Estudiante</div>
+            <div class="fw-semibold" id="nombreEstudiante"></div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="small text-secondary">Número de cuenta</div>
+            <div class="fw-semibold" id="cuentaEstudiante"></div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="small text-secondary">Carrera</div>
+            <div class="fw-semibold" id="carreraEstudiante"></div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="small text-secondary">Fecha de emisión</div>
+            <div class="fw-semibold" id="fechaEmision"></div>
+          </div>
+        </section>
+
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Asignatura</th>
+                <th>Sección</th>
+                <th>Horario</th>
+                <th>Aula</th>
+                <th class="text-end">Créditos</th>
+              </tr>
+            </thead>
+            <tbody id="filasComprobante"></tbody>
+            <tfoot>
+              <tr>
+                <th colspan="5" class="text-end">Total de créditos</th>
+                <th class="text-end" id="totalCreditos"></th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <footer class="small text-secondary mt-4">
+          Este comprobante refleja la matrícula vigente al momento de su emisión. Las asignaturas
+          retiradas no aparecen.
+        </footer>
+      </article>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/comprobante.js"></script>
+  </body>
+</html>
