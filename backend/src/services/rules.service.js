@@ -40,6 +40,13 @@ function reglaPrerrequisitos(seccion, aprobadas) {
   return faltantes.length > 0 ? "No cumples los prerrequisitos de esta asignatura" : null;
 }
 
+// RN-13: no se permite matricular una asignatura aprobada nuevamente
+function reglaYaAprobada(seccion, aprobadas){
+  return aprobadas.has(String(seccion.subjectId._id))
+  ? `Ya aprobaste la asignatura ${seccion.subjectId.code}`
+    : null;
+}
+
 // RN-05: dos bloques chocan si son del mismo día y cada uno empieza antes de que termine el otro
 function hayChoque(seccionA, seccionB) {
   return seccionA.schedule.some((a) =>
@@ -91,6 +98,7 @@ function evaluarSeleccion({ periodo, usuario, confirmadas, seleccionadas, ahora 
     const revisiones = [
       ["RN-02", reglaSeccionDisponible(seccion, periodo, ahora)],
       ["RN-01", reglaDuplicado(seccion, otras)],
+      ["RN-13", reglaYaAprobada(seccion, aprobadas)],
       ["RN-06", reglaPrerrequisitos(seccion, aprobadas)],
       ["RN-05", reglaChoqueHorario(seccion, otras)],
       ["RN-04", reglaCupo(seccion)],
@@ -127,6 +135,7 @@ module.exports = {
   reglaSeccionDisponible,
   reglaDuplicado,
   reglaPrerrequisitos,
+  reglaYaAprobada,
   reglaChoqueHorario,
   reglaCupo,
   reglaCreditos,
