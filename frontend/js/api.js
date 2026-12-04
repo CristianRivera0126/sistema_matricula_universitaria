@@ -122,7 +122,12 @@ const MENU = [
 //Dibuja la navbar
 
 function pintarNavbar(activa) {
-    const enlaces = MENU.map((opcion) => `
+    const usuario = obtenerUsuario()
+    const opciones = usuario && usuario.role === "admin"
+        ? [...MENU, { id: "usuarios", texto: "Crear usuario", icono: "bi-person-plus", pagina: "registro.html" }]
+        : MENU
+
+    const enlaces = opciones.map((opcion) => `
         <a href="${opcion.pagina}" class="btn btn-sm ${opcion.id === activa ? "btn-light" : "btn-outline-light"}">
           <i class="bi ${opcion.icono} me-1"></i>${opcion.texto}
         </a>`).join("")

@@ -1,4 +1,6 @@
-if (obtenerToken()) {
+// Solo un admin puede entrar a esta pantalla
+const sesion = obtenerUsuario()
+if (!exigirSesion() || sesion.role !== "admin") {
     window.location.href = "inicio.html"
 }
 
@@ -74,8 +76,9 @@ async function registrarse(evento) {
     try {
         await peticion("/auth/registro", "POST", datos)
 
-        // Se manda al login con un aviso de que la cuenta ya existe
-        window.location.href = "login.html?registrado=1"
+        mostrarToast("Usuario creado correctamente")
+        document.getElementById("registroForm").reset()
+        boton.disabled = false
 
     } catch (error) {
         mostrarAlerta("alertArea", error.message)
