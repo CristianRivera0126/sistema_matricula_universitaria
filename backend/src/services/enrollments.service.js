@@ -107,6 +107,12 @@ const agregarSeleccion = async (usuario, sectionId) => {
     throw new AppError(duplicado, 409);
   }
 
+  const aprobadas = new Set((usuario.approvedSubjectIds || []).map(String));
+  const yaAprobada = rules.reglaYaAprobada(seccion, aprobadas);
+  if(yaAprobada) {
+    throw new AppError(yaAprobada,409);
+  }
+
   const item = {
     sectionId: seccion._id,
     subjectId: seccion.subjectId._id,
