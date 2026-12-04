@@ -5,7 +5,7 @@ const registrar = async (req, res) => {
   try {
     const usuario = await authService.registrar(req.body || {});
 
-    responderOk(res, usuario, "Cuenta creada correctamente", 201);
+    responderOk(res, usuario, "Usuario Creado Correctamente", 201);
   } catch (error) {
     responderError(res, error);
   }

@@ -2,11 +2,6 @@ if (obtenerToken()) {
     window.location.href = "inicio.html"
 }
 
-// Aviso cuando se llega desde el registro
-if (new URLSearchParams(window.location.search).get("registrado") === "1") {
-    mostrarAlerta("alertArea", "Cuenta creada. Ya puedes iniciar sesión.", "success")
-}
-
 async function iniciarSesion(evento) {
     evento.preventDefault()
 
