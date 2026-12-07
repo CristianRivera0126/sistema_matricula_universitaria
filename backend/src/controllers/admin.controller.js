@@ -81,6 +81,56 @@ const desactivarSeccion = async (req, res) => {
   }
 };
 
+const listarPeriodos = async (req, res) => {
+  try {
+    const periodos = await adminService.listarPeriodos();
+
+    responderOk(res, periodos, "Períodos obtenidos correctamente");
+  } catch (error) {
+    responderError(res, error);
+  }
+};
+
+const cambiarEstadoPeriodo = async (req, res) => {
+  try {
+    const periodo = await adminService.cambiarEstadoPeriodo(req.params.id, (req.body || {}).status);
+
+    responderOk(res, periodo, "Estado del período actualizado correctamente");
+  } catch (error) {
+    responderError(res, error);
+  }
+};
+
+const listarEstudiantes = async (req, res) => {
+  try {
+    const estudiantes = await adminService.listarEstudiantes(req.query);
+
+    responderOk(res, estudiantes, "Estudiantes obtenidos correctamente");
+  } catch (error) {
+    responderError(res, error);
+  }
+};
+
+const listarMatriculas = async (req, res) => {
+  try {
+    const matriculas = await adminService.listarMatriculas();
+
+    responderOk(res, matriculas, "Matrículas obtenidas correctamente");
+  } catch (error) {
+    responderError(res, error);
+  }
+};
+
+const reporteOcupacion = async (req, res) => {
+  try {
+    const reporte = await adminService.reporteOcupacion();
+
+    responderOk(res, reporte, "Reporte de ocupación obtenido correctamente");
+  } catch (error) {
+    responderError(res, error);
+  }
+};
+
 module.exports = {
   listarAsignaturas,
   crearAsignatura,
@@ -89,5 +139,10 @@ module.exports = {
   listarSecciones,
   crearSeccion,
   editarSeccion,
-  desactivarSeccion
+  desactivarSeccion,
+  listarPeriodos,
+  cambiarEstadoPeriodo,
+  listarEstudiantes,
+  listarMatriculas,
+  reporteOcupacion
 };
