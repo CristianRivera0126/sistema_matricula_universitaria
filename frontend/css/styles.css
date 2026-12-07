@@ -319,3 +319,18 @@ body {
   background: var(--danger-soft);
   color: var(--danger);
 }
+
+/* Tablas del administrador en móvil*/
+@media (max-width: 767.98px) {
+  .table-responsive > .table {
+    min-width: 720px;
+  }
+
+  .table-responsive th.text-end:last-child,
+  .table-responsive td.text-end.text-nowrap:last-child {
+    position: sticky;
+    right: 0;
+    background: var(--surface);
+    box-shadow: -8px 0 8px -8px rgba(31, 27, 45, 0.25);
+  }
+}
