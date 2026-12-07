@@ -159,7 +159,7 @@ El archivo `.env` **no se sube** a Git; se sube `.env.example`, sin valores real
 | Archivo de entrada del servidor | Mantener `app.js` y `server.js`, o unir en `index.js` como el ejemplo de clase | Consultar al ingeniero |
 | Librería de validación | Validaciones propias o `express-validator` | Pendiente |
 | Roles que puede crear el administrador | Solo estudiantes, o también administradores | Consultar al ingeniero |
-| Variable de conexión en `initDb.js` | Debe usar `MONGO_URI`, igual que el servidor | Revisar y unificar |
+| Variable de conexión | `MONGO_URI` en el servidor, en `initDb.js` y en el seed | Aplicado |
 | Extras de la rúbrica | PDF del comprobante, filtros avanzados, despliegue | Decidir al terminar los obligatorios |
 
 ## 11. Pruebas de la API con Postman
