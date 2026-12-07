@@ -2,7 +2,7 @@
 
 **Sistema Integral de Matrícula Universitaria** · Proyecto integrador de Desarrollo Web
 
-**Equipo:** Magnificos · **Integrantes:** Cristian David Rivera Cáceres (cuenta 20191004778), Dennis Joseth Flores Herrera (cuenta 20221002309) y Victor Andres Galves (cuenta 20211023212) · **Versión 3** · **Fecha:** 6 de diciembre de 2026
+**Equipo:** Magnifico · **Integrantes:** Cristian David Rivera Cáceres (cuenta 20191004778), Dennis Joseth Flores Herrera (cuenta 20221002309) y Victor Andres Galves (cuenta 20211023212) · **Versión 3** · **Fecha:** 6 de diciembre de 2026
 
 ## 1. Problema
 
@@ -195,7 +195,7 @@ El detalle de campos y relaciones está en el documento del modelo de datos (`02
 
 ## 12. Pendientes por confirmar con el ingeniero
 
-- Qué roles puede crear el administrador: solo estudiantes, o también otros administradores.
+- Ninguno por ahora. El administrador crea solo cuentas de estudiante: el servidor asigna siempre el rol `student`.
 
 ## 13. Cambios de la versión 3
 

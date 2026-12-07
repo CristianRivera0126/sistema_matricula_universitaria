@@ -1,13 +1,10 @@
-# sistema_matricula_universitaria
-Proyecto Full Stack de Programación Web
-
 # Sistema Integral de Matrícula Universitaria
 
 Proyecto integrador de Programación Web (full stack). Aplicación web que simula la matrícula universitaria: el estudiante consulta la oferta, arma su selección, confirma la matrícula y descarga su comprobante; el administrador gestiona la oferta, los cupos y el período. El sistema valida las reglas académicas en el servidor (cupos, créditos, choques de horario, prerrequisitos y plazo de retiro).
 
 ## Equipo
 
-Magnificos.
+Magnifico.
 
 | Integrante | Número de cuenta |
 | --- | --- |
@@ -147,7 +144,7 @@ Base: `http://localhost:3000/api`. Las respuestas tienen la forma `{ ok, mensaje
 | --- | --- | --- |
 | Autenticación | `POST /auth/login`, `GET` y `PUT /auth/perfil`, `PUT /auth/password` | Login público; el resto con sesión |
 | Creación de usuarios | `POST /auth/registro` | Solo administrador |
-| Catálogo | `/catalog/subjects`, `/catalog/sections`, `/catalog/teachers`, `/catalog/periods/current` | Con sesión |
+| Catálogo | `/catalog/subjects`, `/catalog/sections`, `/catalog/teachers`, `/catalog/periods/current` y `/catalog/careers` | Con sesión (`/catalog/careers` es pública) |
 | Matrícula | `/enrollments/...` (selección, confirmación, matrícula, retiro, historial) | Estudiante |
 | Administración | `/admin/subjects`, `/admin/sections`, `/admin/periods`, `/admin/students`, `/admin/enrollments`, `/admin/reports/occupancy` | Solo administrador |
 
@@ -172,6 +169,8 @@ Para repetir una carpeta, vuelve a correr el seed.
 | `docs/02-modelo-datos.md` | Colecciones, relaciones, índices y cupos |
 | `docs/03-decisiones-tecnicas.md` | Tecnologías, estructura, seguridad y endpoints |
 | `docs/04-reglas-de-negocio.md` | Reglas, validaciones y su cobertura en Postman |
+| `docs/05-matriz-de-pruebas.md` | Los 13 casos de prueba obligatorios |
+| `docs/06-documentacion-api.md` | Todos los endpoints, con cuerpos, respuestas y errores |
 
 Los mockups están en Figma: https://www.figma.com/design/iN0gilIMjohzSqTC51C2yv
 
