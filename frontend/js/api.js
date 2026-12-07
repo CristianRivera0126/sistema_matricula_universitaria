@@ -138,33 +138,50 @@ function formatearHorario(horario){
     .join(" . ")
 }
 
-//Menú del Estudiante
+// Menú del estudiante
 const MENU = [
-    {id: "inicio", texto: "Inicio", icono: "bi-house", pagina: " inicio.html"},
-    {id: "explorar", texto: "Explorar", icono: "bi-search", pagina: "explorar.html" },
-    {id: "seleccion", texto: "Mi selección", icono: "bi-list-check", pagina: "seleccion.html" },
-    {id: "matricula", texto: "Mi matricula", incono: "bi-journal-check", pagina: "mi-matricula.html"},
-    {id: "comprobante", texto: "Comprobante", icono: "bi-file-earmark-text", pagina: "comprobante.html"},
-    { id: "historial", texto: "Historial", icono: "bi-clock-history", pagina: "historial.html" },
+    { id: "inicio", texto: "Inicio", corto: "Inicio", icono: "bi-house", pagina: "inicio.html" },
+    { id: "explorar", texto: "Explorar", corto: "Explorar", icono: "bi-search", pagina: "explorar.html" },
+    { id: "seleccion", texto: "Mi selección", corto: "Selección", icono: "bi-list-check", pagina: "seleccion.html" },
+    { id: "matricula", texto: "Mi matrícula", corto: "Matrícula", icono: "bi-journal-check", pagina: "mi-matricula.html" },
+    { id: "comprobante", texto: "Comprobante", corto: "Comprobante", icono: "bi-file-earmark-text", pagina: "comprobante.html" },
+    { id: "historial", texto: "Historial", corto: "Historial", icono: "bi-clock-history", pagina: "historial.html" },
+    { id: "perfil", texto: "Mi perfil", corto: "Perfil", icono: "bi-person", pagina: "perfil.html" },
 ]
 
 // Menú del administrador
 const MENU_ADMIN = [
-    { id: "asignaturas", texto: "Asignaturas", icono: "bi-book", pagina: "admin-asignaturas.html" },
-    { id: "secciones", texto: "Secciones", icono: "bi-calendar3", pagina: "admin-secciones.html" },
-    { id: "periodo", texto: "Período y reportes", icono: "bi-bar-chart", pagina: "admin-periodo.html" },
-    { id: "usuarios", texto: "Crear usuario", icono: "bi-person-plus", pagina: "registro.html" },
+    { id: "asignaturas", texto: "Asignaturas", corto: "Asignaturas", icono: "bi-book", pagina: "admin-asignaturas.html" },
+    { id: "secciones", texto: "Secciones", corto: "Secciones", icono: "bi-calendar3", pagina: "admin-secciones.html" },
+    { id: "periodo", texto: "Período y reportes", corto: "Período", icono: "bi-bar-chart", pagina: "admin-periodo.html" },
+    { id: "usuarios", texto: "Crear usuario", corto: "Usuarios", icono: "bi-person-plus", pagina: "registro.html" },
+    { id: "perfil", texto: "Mi perfil", corto: "Perfil", icono: "bi-person", pagina: "perfil.html" },
 ]
 
 //Dibuja la navbar
-
 function pintarNavbar(activa) {
     const usuario = obtenerUsuario()
     const opciones = usuario && usuario.role === "admin" ? MENU_ADMIN : MENU
 
+    // Escritorio y tablet: botones arriba
     const enlaces = opciones.map((opcion) => `
         <a href="${opcion.pagina}" class="btn btn-sm ${opcion.id === activa ? "btn-light" : "btn-outline-light"}">
           <i class="bi ${opcion.icono} me-1"></i>${opcion.texto}
+        </a>`).join("")
+
+    // Móvil: 4 pestañas abajo y el resto dentro de "Más"
+    const principales = opciones.slice(0, 4)
+    const secundarias = opciones.slice(4)
+    const activaEnMas = secundarias.some((opcion) => opcion.id === activa)
+
+    const pestanas = principales.map((opcion) => `
+        <a href="${opcion.pagina}" class="tab-item ${opcion.id === activa ? "activa" : ""}">
+          <i class="bi ${opcion.icono}"></i><span>${opcion.corto}</span>
+        </a>`).join("")
+
+    const enlacesMas = secundarias.map((opcion) => `
+        <a href="${opcion.pagina}" class="${opcion.id === activa ? "activa" : ""}">
+          <i class="bi ${opcion.icono}"></i>${opcion.texto}
         </a>`).join("")
 
     document.getElementById("navbar").innerHTML = `
@@ -174,15 +191,42 @@ function pintarNavbar(activa) {
           <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
           Matrícula
         </span>
-        <div class="d-flex flex-wrap gap-2">
+        <div class="d-none d-md-flex flex-wrap gap-2">
           ${enlaces}
           <button class="btn btn-sm btn-outline-light" onclick="cerrarSesion()">
             <i class="bi bi-box-arrow-right me-1"></i>Salir
           </button>
         </div>
       </div>
+    </nav>
+
+    <div class="tabs-mas" id="menu-mas">
+      ${enlacesMas}
+      <button type="button" onclick="cerrarSesion()">
+        <i class="bi bi-box-arrow-right"></i>Salir
+      </button>
+    </div>
+    <nav class="bottom-tabs d-md-none">
+      ${pestanas}
+      <button type="button" class="tab-item ${activaEnMas ? "activa" : ""}" onclick="alternarMas(event)">
+        <i class="bi bi-three-dots"></i><span>Más</span>
+      </button>
     </nav>`
 }
+
+// Abre o cierra el menú "Más" de la barra inferior
+function alternarMas(evento) {
+    evento.stopPropagation()
+    document.getElementById("menu-mas").classList.toggle("abierto")
+}
+
+// Al tocar en cualquier otro lado, se cierra
+document.addEventListener("click", function () {
+    const menu = document.getElementById("menu-mas")
+    if (menu) {
+        menu.classList.remove("abierto")
+    }
+})
 
 // Mensaje flotante tipo, "success" o "danger"
 function mostrarToast(mensaje, tipo = "success") {

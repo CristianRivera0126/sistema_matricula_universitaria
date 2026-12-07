@@ -198,6 +198,89 @@ body {
   padding: 28px;
 }
 
+/* Barra de pestañas inferior (solo móvil) */
+.bottom-tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1030;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  background: var(--ink);
+  box-shadow: 0 -4px 18px rgba(31, 27, 45, 0.18);
+}
+
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: #b9b4cc;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tab-item i {
+  font-size: 1.25rem;
+}
+
+.tab-item.activa {
+  background: var(--primary);
+  color: #fff;
+}
+
+.tabs-mas {
+  display: none;
+  position: fixed;
+  right: 8px;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 1031;
+  min-width: 190px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--ink);
+  box-shadow: 0 8px 24px rgba(31, 27, 45, 0.3);
+}
+
+.tabs-mas.abierto {
+  display: flex;
+  flex-direction: column;
+}
+
+.tabs-mas a,
+.tabs-mas button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #fff;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+
+.tabs-mas a.activa {
+  background: var(--primary);
+}
+
+/* En móvil, deja espacio para que la barra no tape el contenido */
+@media (max-width: 767.98px) {
+  body {
+    padding-bottom: 84px;
+  }
+}
+
 /* Al imprimir solo sale el comprobante, sin menú ni botones */
 @media print {
   #navbar,
