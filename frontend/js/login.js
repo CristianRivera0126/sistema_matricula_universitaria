@@ -1,5 +1,5 @@
 if (obtenerToken()) {
-    window.location.href = "inicio.html"
+    window.location.href = paginaInicial(obtenerUsuario())
 }
 
 async function iniciarSesion(evento) {
@@ -20,7 +20,7 @@ async function iniciarSesion(evento) {
         const datos = await peticion("/auth/login", "POST", { email, password })
 
         guardarSesion(datos.token, datos.usuario)
-        window.location.href = "inicio.html"
+        window.location.href = paginaInicial(datos.usuario)
 
     } catch (error) {
         mostrarAlerta("alertArea", error.message)
