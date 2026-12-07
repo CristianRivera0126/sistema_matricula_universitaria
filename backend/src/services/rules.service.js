@@ -74,7 +74,7 @@ function reglaCreditos(creditosTotales, periodo) {
 
 // RN-08: el retiro es posible hasta la fecha limite del periodo
 function reglaFechaRetiro(periodo, ahora = new Date()){
-    return ahora <= new Date(periodo.whitdrawalDeadline) ? null : "El plazo de retiro termino";
+    return ahora <= new Date(periodo.withdrawalDeadline) ? null : "El plazo de retiro termino";
 }
 
 // RF-06: revisa toda la selección provisional sin modificar nada y devuelve todos los conflictos
