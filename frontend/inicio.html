@@ -18,15 +18,80 @@
     <div id="navbar"></div>
 
     <main class="container py-4">
+      <div class="mb-3">
+        <div class="section-kicker">BIENVENIDO</div>
+        <h1 class="h3 fw-bold mb-1" id="saludo">Hola</h1>
+        <p class="text-secondary mb-0" id="carrera"></p>
+      </div>
+
       <div id="alertArea"></div>
 
-      <section class="content-panel">
-        <h2 class="h4 fw-bold" id="saludo">Hola</h2>
-        <p class="text-secondary mb-3" id="carrera"></p>
-        <a href="explorar.html" class="btn btn-primary">
-          <i class="bi bi-search me-1"></i> Explorar asignaturas
-        </a>
-      </section>
+      <div id="cargando" class="text-center py-4">
+        <div class="spinner-border text-primary" role="status"></div>
+        <span class="ms-2">Cargando tu información...</span>
+      </div>
+
+      <div id="contenido" class="d-none">
+        <!-- Período -->
+        <section class="content-panel mb-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <div class="small text-secondary">Período actual</div>
+              <div class="fw-bold" id="periodoNombre">—</div>
+            </div>
+            <div class="small text-secondary text-md-end" id="periodoFechas"></div>
+          </div>
+        </section>
+
+        <!-- Resumen -->
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-md-6">
+            <div class="content-panel h-100">
+              <div class="small text-secondary">Créditos matriculados</div>
+              <div class="h3 fw-bold mb-2" id="creditos">0 / 0</div>
+              <div class="progress" style="height: 8px">
+                <div class="progress-bar" id="barraCreditos" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="content-panel h-100">
+              <div class="small text-secondary">Asignaturas confirmadas</div>
+              <div class="h3 fw-bold mb-0" id="confirmadas">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="content-panel h-100">
+              <div class="small text-secondary">En tu selección</div>
+              <div class="h3 fw-bold mb-0" id="seleccionadas">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accesos rápidos -->
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <a href="explorar.html" class="btn btn-primary">
+            <i class="bi bi-search me-1"></i>Explorar asignaturas
+          </a>
+          <a href="seleccion.html" class="btn btn-outline-primary">
+            <i class="bi bi-list-check me-1"></i>Mi selección
+          </a>
+          <a href="mi-matricula.html" class="btn btn-outline-primary">
+            <i class="bi bi-journal-check me-1"></i>Mi matrícula
+          </a>
+          <a href="comprobante.html" class="btn btn-outline-primary">
+            <i class="bi bi-file-earmark-text me-1"></i>Comprobante
+          </a>
+        </div>
+
+        <!-- Mi horario -->
+        <h2 class="h5 fw-bold mb-2">Mis asignaturas</h2>
+        <div id="vacio" class="content-panel text-center text-secondary d-none">
+          Todavía no tienes asignaturas confirmadas.
+          <a href="explorar.html">Explora la oferta</a> y arma tu selección.
+        </div>
+        <div id="listaAsignaturas" class="d-grid gap-2"></div>
+      </div>
     </main>
 
     <script src="js/api.js"></script>
