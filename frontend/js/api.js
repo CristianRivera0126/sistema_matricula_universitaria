@@ -47,6 +47,16 @@ function exigirAdmin(){
     return true
 }
 
+//Mostrar u Ocultar la contraseña
+function alternarPassword(idCampo, idBoton) {
+    const campo = document.getElementById(idCampo)
+    const icono = document.querySelector(`#${idBoton} i`)
+    const visible = campo.type === "text"
+
+    campo.type = visible ? "password" : "text"
+    icono.className = visible ? "bi bi-eye" : "bi bi-eye-slash"
+}
+
 //Despues de iniciar Sesion
 function paginaInicial(usuario){
     return usuario && usuario.role === "admin" ? "admin-asignaturas.html" : "inicio.html"
