@@ -2,7 +2,7 @@
 
 **Sistema Integral de Matrícula Universitaria** · Hito 7
 
-**Equipo:** Magnificos · **Integrantes:** Cristian David Rivera Cáceres (cuenta 20191004778), Dennis Joseth Flores Herrera (cuenta 20221002309) y Victor Andres Galves (cuenta 20211023212) · **Versión 1** · **Fecha:** 6 de diciembre de 2026
+**Equipo:** Magnifico · **Integrantes:** Cristian David Rivera Cáceres (cuenta 20191004778), Dennis Joseth Flores Herrera (cuenta 20221002309) y Victor Andres Galves (cuenta 20211023212) · **Versión 2** · **Fecha:** 6 de diciembre de 2026
 
 Este documento reúne los 13 casos de prueba mínimos obligatorios de los lineamientos. Cada caso indica sus precondiciones, los pasos, los datos usados, el resultado esperado, el resultado obtenido y el estado.
 
@@ -18,9 +18,7 @@ Este documento reúne los 13 casos de prueba mínimos obligatorios de los lineam
 
 | Estado | Casos |
 | --- | --- |
-| Aprobado | 10 (casos 1 a 9 y 11) |
-| Parcial (API aprobada, falta evidencia de pantalla) | 1 (caso 12) |
-| Pendiente (prueba manual) | 2 (casos 10 y 13) |
+| Aprobado | 13 (todos) |
 
 ## 3. Matriz
 
@@ -35,10 +33,10 @@ Este documento reúne los 13 casos de prueba mínimos obligatorios de los lineam
 | CP-07 | Superar créditos máximos | Selección con más de 18 créditos | Carpeta 03: agregar INF-350, MAT-101, ADM-101 e IND-110 y **Confirmar superando créditos → 409 (RN-03)** | Ana; máximo del período: 18 créditos | Operación rechazada con explicación | 409 con mensaje del máximo de créditos | Aprobado |
 | CP-08 | Matricular horario conflictivo | Selección con dos secciones que chocan | Carpeta 03: agregar INF-322 e INF-340 (ambas 10:00), **Revisar selección: muestra el choque** y **Confirmar con choque de horario → 409 (RN-05)** | Ana; INF-322 1000 e INF-340 1000 | Operación rechazada | 409 por choque de horario; la revisión de selección también lo informa | Aprobado |
 | CP-09 | Matricular una sección duplicada | Ana con INF-301 en su selección | Carpeta 03: **Sección duplicada → 409 (RN-01)** | Ana; sección INF-301 0800 | Operación rechazada | 409 por sección ya seleccionada | Aprobado |
-| CP-10 | Retirar fuera de fecha | Ana matriculada en INF-301; fecha límite de retiro vencida | Ver el procedimiento manual de la sección 4 | Ana; INF-301 0800 | Operación rechazada | Por ejecutar | Pendiente |
+| CP-10 | Retirar fuera de fecha | Ana matriculada en INF-301; fecha límite de retiro vencida | Ver el procedimiento manual de la sección 4 | Ana; INF-301 0800 | Operación rechazada | Con la fecha límite de retiro vencida, el sistema rechaza el retiro de INF-301 con el mensaje "El plazo de retiro termino" (409). Se restauró la fecha original | Aprobado |
 | CP-11 | Retiro permitido | Ana con INF-301 confirmada; fecha límite vigente | Carpeta 03: **Retirar INF-301 (dentro de fecha) → 200**, **Verificar que el cupo regresó** e **Historial → ENROLLED y WITHDRAWN** | Ana; INF-301 0800; fecha límite: 21 de enero de 2027 | Se actualizan matrícula, créditos, cupo e historial | 200; el cupo volvió al valor inicial; el historial muestra los eventos `ENROLLED` y `WITHDRAWN`; al retirar de nuevo responde 404 | Aprobado |
-| CP-12 | Generar comprobante | Ana con matrícula confirmada | API: carpeta 03, **Mi matrícula (comprobante)**. Pantalla: ver el procedimiento de la sección 4 | Ana; INF-301 0800 | El documento coincide con la matrícula vigente | API: 200 con 4 créditos y el código de matrícula. Falta registrar la verificación en la pantalla del comprobante | Parcial |
-| CP-13 | Pérdida de conexión con la API | Frontend abierto con sesión iniciada | Ver el procedimiento manual de la sección 4 | Ana | La interfaz informa el error y permite reintentar | Por ejecutar | Pendiente |
+| CP-12 | Generar comprobante | Ana con matrícula confirmada | API: carpeta 03, **Mi matrícula (comprobante)**. Pantalla: ver el procedimiento de la sección 4 | Ana; INF-301 0800 | El documento coincide con la matrícula vigente | API: 200 con 4 créditos y el código de matrícula. En pantalla, el comprobante coincide con Mi matrícula (asignaturas, secciones, horarios, créditos, código y estado); tras el retiro muestra solo lo vigente | Aprobado |
+| CP-13 | Pérdida de conexión con la API | Frontend abierto con sesión iniciada | Ver el procedimiento manual de la sección 4 | Ana | La interfaz informa el error y permite reintentar | Con el backend detenido, Explorar muestra "No hay conexión con el servidor" con el botón **Reintentar**; al encender el backend y pulsar el botón, los datos cargan. Además, un estudiante que abre una página de administrador es redirigido a `inicio.html` | Aprobado |
 
 ## 4. Procedimientos manuales
 
@@ -71,7 +69,7 @@ Este documento reúne los 13 casos de prueba mínimos obligatorios de los lineam
 
 - Capturas de **Test Results** de Postman de cada carpeta (00 a 04), con las pruebas en verde.
 - La colección completa está en `docs/postman/`.
-- Capturas de los casos manuales (CP-10, CP-12 y CP-13), que se guardan en `docs/evidencias/`.
+- Los casos manuales se verificaron de forma directa en el navegador; no se adjuntan capturas.
 
 ## 6. Casos adicionales cubiertos en Postman
 
