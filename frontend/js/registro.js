@@ -85,3 +85,17 @@ async function registrarse(evento) {
         boton.disabled = false
     }
 }
+
+function mostrarPassword() {
+    const campo = document.getElementById("password")
+    const boton = document.getElementById("btnMostrarPassword")
+
+    if (campo.type === "password") {
+        campo.type = "text"
+        boton.textContent = "Ocultar"
+    } else {
+        campo.type = "password"
+        boton.textContent = "Mostrar"
+    }
+
+}
