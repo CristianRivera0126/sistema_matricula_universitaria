@@ -2,7 +2,7 @@
 
 **Sistema Integral de Matrícula Universitaria** · MongoDB con Mongoose
 
-Equipo: Magnifico
+**Equipo:** Magnificos · **Integrantes:** Cristian David Rivera Cáceres (cuenta 20191004778), Dennis Joseth Flores Herrera (cuenta 20221002309) y Victor Andres Galves (cuenta 20211023212) · **Versión 3** · **Fecha:** 6 de diciembre de 2026
 
 ## 1. Resumen
 
@@ -56,6 +56,8 @@ La base de datos se llama `matricula` y tiene **8 colecciones**. Criterios de di
 
 Índices: `email` único; `accountNumber` único solo cuando el campo existe (índice parcial, porque los administradores no tienen).
 
+Las cuentas las crea el administrador; no hay registro público. La contraseña se guarda siempre como hash.
+
 ### 3.2 careers
 
 | Campo | Tipo | Notas |
@@ -91,6 +93,8 @@ La base de datos se llama `matricula` y tiene **8 colecciones**. Criterios de di
 
 Índices: `name` único; índice único parcial sobre `status` cuando vale `open`, así **solo puede haber un período abierto** a la vez.
 
+El administrador puede cerrar y reabrir el período cambiando su `status`. Con el período cerrado, las rutas del estudiante (selección, confirmación, matrícula y retiro) responden 409.
+
 ### 3.5 teachers
 
 Los docentes son un **dato de catálogo**: no inician sesión ni tienen rol en el sistema. El administrador los elige de una lista al crear o editar una sección.
@@ -124,6 +128,8 @@ Los docentes son un **dato de catálogo**: no inician sesión ni tienen rol en e
 Índices: único sobre (`subjectId`, `periodId`, `sectionCode`); índice sobre (`periodId`, `isActive`).
 
 Guardar el horario como día y minutos hace que detectar un choque sea una simple comparación de rangos.
+
+Cuando el administrador crea una sección, esta queda en el período abierto con `availableSeats` igual a `capacity`. Al editar el cupo, `availableSeats` se recalcula (nuevo cupo menos los matriculados) con un filtro optimista, y el cupo no puede bajar de la cantidad de matriculados (409). El horario se recibe como `HH:MM` y se guarda en minutos.
 
 ### 3.7 enrollments
 
@@ -186,6 +192,7 @@ Registro de solo agregar: sus documentos nunca se editan ni se eliminan.
 | RN-10 Total y comprobante | `totalCredits` se recalcula tras cada cambio; el comprobante se arma con los items `confirmed` |
 | RN-11 Concurrencia | Operación atómica sobre `sections` (ver sección 5) |
 | RN-12 Sin borrado físico | `isActive` y `status` en lugar de eliminar, también para docentes con secciones asignadas |
+| RN-13 Asignatura ya aprobada | El `subjectId` de la sección no debe estar en `users.approvedSubjectIds` |
 
 ## 5. Cupos y concurrencia
 
@@ -262,7 +269,7 @@ El script de seed debe crear, como mínimo:
 - **4 o más docentes de prueba.**
 - 1 período abierto con fechas de matrícula y de retiro vigentes.
 - 12 o más secciones, cada una con su docente, incluyendo una sin cupo, dos con choque de horario entre sí y una cerca del límite.
-- 1 estudiante con asignaturas aprobadas, para probar prerrequisitos.
+- 1 estudiante con asignaturas aprobadas (Ana Martínez: INF-101, INF-201 e INF-230), para probar prerrequisitos (RN-06) y asignatura ya aprobada (RN-13).
 - Situaciones que permitan ejecutar los 13 casos de prueba obligatorios.
 
 ## 8. Decisiones y supuestos
@@ -271,6 +278,8 @@ El script de seed debe crear, como mínimo:
 - **Docentes como colección ligera:** `teachers` evita nombres escritos de formas distintas para un mismo docente y permite elegirlo de una lista. No tiene inicio de sesión ni CRUD en esta versión; se carga con el seed y se consulta con un endpoint de solo lectura.
 - **Aprobadas en `users`:** `approvedSubjectIds` evita crear otra colección solo para los prerrequisitos; se carga con el seed.
 - **Sin borrado físico:** se usa `isActive` y `status`, para no romper matrículas ni el historial.
+- **Reporte de ocupación sin colección propia:** se calcula al consultarlo a partir de las secciones; no se guarda.
+- **Cierre del período:** se controla con `periods.status`; no se borran ni se copian datos.
 - **Historial de solo agregar:** `enrollmentEvents` es la fuente para RF-14 y para auditar cambios.
 - **Códigos:** los genera el backend con el formato MAT-AAAA-######.
 - **Pendiente de confirmar por el equipo:** si se agregan campos o si la selección provisional se conserva en la base de datos tal como está aquí.
