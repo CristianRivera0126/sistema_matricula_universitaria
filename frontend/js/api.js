@@ -40,7 +40,7 @@ function exigirAdmin(){
 
     const usuario = obtenerUsuario()
     if (!usuario || usuario.role !== "admin") {
-        window.location,href = "inicio.html"
+        window.location.href = "inicio.html"
         return false
     }
 
@@ -81,7 +81,7 @@ async function peticion(ruta, metodo = "GET", cuerpo = null) {
     try {
         response = await fetch(`${API_URL}${ruta}`, opciones)
     } catch (error) {
-        throw new Error("No hay conexión con el servidor")
+        throw new Error(MENSAJE_SIN_CONEXION)
     }
 
     const data = await response.json()
@@ -100,7 +100,11 @@ async function peticion(ruta, metodo = "GET", cuerpo = null) {
     return data.datos
 }
 
+// Mensaje de la petición cuando no se puede llegar al servidor
+const MENSAJE_SIN_CONEXION = "No hay conexión con el servidor"
+
 // Muestra un mensaje en un contenedor. tipo "danger", "success".
+// Si no hay conexión, agrega un botón para reintentar
 function mostrarAlerta(idContenedor, mensaje, tipo = "danger") {
     const contenedor = document.getElementById(idContenedor)
     contenedor.innerHTML = ""
@@ -109,6 +113,19 @@ function mostrarAlerta(idContenedor, mensaje, tipo = "danger") {
     alerta.className = `alert alert-${tipo}`
     alerta.setAttribute("role", "alert")
     alerta.textContent = mensaje
+
+    if (mensaje === MENSAJE_SIN_CONEXION && idContenedor !== "alertModal") {
+        alerta.classList.add("d-flex", "flex-wrap", "align-items-center", "gap-2")
+
+        const boton = document.createElement("button")
+        boton.type = "button"
+        boton.className = "btn btn-sm btn-outline-danger"
+        boton.textContent = "Reintentar"
+        boton.onclick = function () {
+            window.location.reload()
+        }
+        alerta.appendChild(boton)
+    }
 
     contenedor.appendChild(alerta)
 }
