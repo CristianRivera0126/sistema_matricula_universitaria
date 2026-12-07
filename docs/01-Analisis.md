@@ -193,11 +193,7 @@ El detalle de campos y relaciones está en el documento del modelo de datos (`02
 | Cambios de reglas por parte del docente de la clase | Mantener las reglas centralizadas y configurables. |
 | Cambio de requisito: solo el administrador crea usuarios | La ruta de registro del backend exige token y rol administrador, se retiró el enlace de registro del inicio de sesión y se agregó la pantalla Crear usuario. |
 
-## 12. Pendientes por confirmar con el ingeniero
-
-- Ninguno por ahora. El administrador crea solo cuentas de estudiante: el servidor asigna siempre el rol `student`.
-
-## 13. Cambios de la versión 3
+## 12. Cambios de la versión 3
 
 - Datos del equipo en el encabezado.
 - El registro pasa a ser una función del administrador (RF-01) y se retira el registro público.
