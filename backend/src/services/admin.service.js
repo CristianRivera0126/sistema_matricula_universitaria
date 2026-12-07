@@ -2,6 +2,9 @@ const mongoose = require("mongoose");
 const Subject = require("../models/Subject");
 const Career = require("../models/Career");
 const AppError = require("../utils/AppError");
+const Section = require("../models/Section");
+const Teacher = require("../models/Teacher");
+const Period = require("../models/Period");
 
 const CAMPOS_CREAR = ["code", "name", "credits", "description", "careerIds", "prerequisiteIds"];
 const CAMPOS_EDITAR = [...CAMPOS_CREAR, "isActive"];
@@ -107,9 +110,196 @@ const desactivarAsignatura = async (id) => {
   return asignatura;
 };
 
+// "08:30" -> 510
+function aMinutos(hora) {
+  const partes = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(hora);
+
+  if (!partes) {
+    throw new AppError(`La hora "${hora}" no es válida, usa el formato HH:MM`, 400);
+  }
+
+  return Number(partes[1]) * 60 + Number(partes[2]);
+}
+
+// [{ day: 1, start: "08:00", end: "09:30" }] -> bloques en minutos, como los guarda el modelo
+function armarHorario(horario) {
+  if (!Array.isArray(horario) || horario.length === 0) {
+    throw new AppError("El horario debe tener al menos un bloque", 400);
+  }
+
+  return horario.map((bloque) => {
+    const day = Number(bloque.day);
+    if (!Number.isInteger(day) || day < 1 || day > 7) {
+      throw new AppError("El día debe ser un número de 1 (lunes) a 7 (domingo)", 400);
+    }
+
+    const startMin = aMinutos(bloque.start);
+    const endMin = aMinutos(bloque.end);
+    if (endMin <= startMin) {
+      throw new AppError("La hora de fin debe ser mayor que la de inicio", 400);
+    }
+
+    return { day, startMin, endMin };
+  });
+}
+
+function validarCupo(capacity) {
+  if (!Number.isInteger(capacity) || capacity < 1) {
+    throw new AppError("El cupo debe ser un número entero mayor que 0", 400);
+  }
+}
+
+async function validarDocente(teacherId) {
+  validarId(teacherId, "el docente");
+
+  if (!(await Teacher.exists({ _id: teacherId }))) {
+    throw new AppError("El docente indicado no existe", 400);
+  }
+}
+
+// Secciones del período abierto, también las inactivas
+const listarSecciones = async (filtros = {}) => {
+  const periodo = await Period.findOne({ status: "open" }).lean();
+  const consulta = {};
+
+  if (periodo) {
+    consulta.periodId = periodo._id;
+  }
+
+  if (filtros.subjectId) {
+    validarId(filtros.subjectId, "la asignatura");
+    consulta.subjectId = filtros.subjectId;
+  }
+
+  return Section.find(consulta)
+    .populate("subjectId", "code name credits")
+    .populate("teacherId", "firstName lastName")
+    .sort({ subjectId: 1, sectionCode: 1 })
+    .lean();
+};
+
+const crearSeccion = async (datos) => {
+  const faltantes = ["subjectId", "teacherId", "sectionCode", "capacity", "schedule"].filter(
+    (campo) => datos[campo] === undefined || datos[campo] === ""
+  );
+  if (faltantes.length > 0) {
+    throw new AppError("Faltan campos obligatorios", 400, faltantes);
+  }
+
+  validarId(datos.subjectId, "la asignatura");
+  await validarDocente(datos.teacherId);
+  validarCupo(datos.capacity);
+
+  if (typeof datos.sectionCode !== "string" || datos.sectionCode.trim() === "") {
+    throw new AppError("El código de la sección no es válido", 400);
+  }
+
+  const asignatura = await Subject.findOne({ _id: datos.subjectId, isActive: true });
+  if (!asignatura) {
+    throw new AppError("La asignatura no existe o está inactiva", 400);
+  }
+
+  const periodo = await Period.findOne({ status: "open" });
+  if (!periodo) {
+    throw new AppError("No hay un período de matrícula abierto", 409);
+  }
+
+  const seccion = await Section.create({
+    subjectId: asignatura._id,
+    periodId: periodo._id,
+    sectionCode: datos.sectionCode.trim(),
+    teacherId: datos.teacherId,
+    classroom: typeof datos.classroom === "string" ? datos.classroom.trim() : undefined,
+    capacity: datos.capacity,
+    availableSeats: datos.capacity,
+    schedule: armarHorario(datos.schedule),
+  });
+
+  return seccion.toObject();
+};
+
+const editarSeccion = async (id, datos) => {
+  validarId(id, "la sección");
+
+  const seccion = await Section.findById(id).lean();
+  if (!seccion) {
+    throw new AppError("Sección no encontrada", 404);
+  }
+
+  const cambios = {};
+  const filtro = { _id: id };
+
+  if (datos.teacherId !== undefined) {
+    await validarDocente(datos.teacherId);
+    cambios.teacherId = datos.teacherId;
+  }
+
+  if (datos.classroom !== undefined) {
+    cambios.classroom = String(datos.classroom).trim();
+  }
+
+  if (datos.schedule !== undefined) {
+    cambios.schedule = armarHorario(datos.schedule);
+  }
+
+  if (datos.isActive !== undefined) {
+    if (typeof datos.isActive !== "boolean") {
+      throw new AppError("El estado debe ser verdadero o falso", 400);
+    }
+    cambios.isActive = datos.isActive;
+  }
+
+  // Los cupos libres se recalculan para no perder a los ya matriculados
+  if (datos.capacity !== undefined) {
+    validarCupo(datos.capacity);
+
+    const ocupados = seccion.capacity - seccion.availableSeats;
+    if (datos.capacity < ocupados) {
+      throw new AppError(`No puedes bajar el cupo a ${datos.capacity}: ya hay ${ocupados} estudiantes matriculados`, 409);
+    }
+
+    cambios.capacity = datos.capacity;
+    cambios.availableSeats = datos.capacity - ocupados;
+
+    // Si alguien se matriculó mientras tanto, la actualización no se aplica
+    filtro.capacity = seccion.capacity;
+    filtro.availableSeats = seccion.availableSeats;
+  }
+
+  if (Object.keys(cambios).length === 0) {
+    throw new AppError("No enviaste ningún dato para actualizar", 400);
+  }
+
+  const resultado = await Section.updateOne(filtro, { $set: cambios });
+  if (resultado.matchedCount === 0) {
+    throw new AppError("La sección cambió mientras la editabas, intenta de nuevo", 409);
+  }
+
+  return Section.findById(id)
+    .populate("subjectId", "code name credits")
+    .populate("teacherId", "firstName lastName")
+    .lean();
+};
+
+// RN-12: no se borra, se desactiva
+const desactivarSeccion = async (id) => {
+  validarId(id, "la sección");
+
+  const seccion = await Section.findByIdAndUpdate(id, { isActive: false }, { new: true }).lean();
+  if (!seccion) {
+    throw new AppError("Sección no encontrada", 404);
+  }
+
+  return seccion;
+};
+
 module.exports = {
   listarAsignaturas,
   crearAsignatura,
   editarAsignatura,
   desactivarAsignatura,
+  listarSecciones,
+  crearSeccion,
+  editarSeccion,
+  desactivarSeccion,
 };
