@@ -2,7 +2,7 @@
 
 **Sistema Integral de Matrícula Universitaria** · Hito 1
 
-**Equipo:** Magnificos · **Integrantes:** Cristian David Rivera Cáceres (cuenta 20191004778), Dennis Joseth Flores Herrera (cuenta 20221002309) y Victor Andres Galves (cuenta 20211023212) · **Versión 2** · **Fecha:** 6 de diciembre de 2026
+**Equipo:** Magnifico · **Integrantes:** Cristian David Rivera Cáceres (cuenta 20191004778), Dennis Joseth Flores Herrera (cuenta 20221002309) y Victor Andres Galves (cuenta 20211023212) · **Versión 2** · **Fecha:** 6 de diciembre de 2026
 
 Este documento reúne las decisiones técnicas del proyecto. Las marcadas como **Propuesta** deben ser confirmadas por los tres integrantes; las demás ya están aplicadas en el repositorio.
 
@@ -76,6 +76,8 @@ Todos exigen token y rol `admin` (`autenticar` y `requerirRol("admin")`). Sin to
 | GET `/api/admin/enrollments` | Matrículas del período |
 | GET `/api/admin/reports/occupancy` | Reporte de ocupación de cupos |
 
+La documentación completa de cada endpoint está en `06-documentacion-api.md`.
+
 Rutas de `auth`: `POST /api/auth/login` (pública), `POST /api/auth/registro` (token y rol `admin`), `GET` y `PUT /api/auth/perfil` y `PUT /api/auth/password` (cualquier usuario con sesión).
 
 ## 4. Autenticación y seguridad
@@ -83,7 +85,7 @@ Rutas de `auth`: `POST /api/auth/login` (pública), `POST /api/auth/registro` (t
 - **Contraseñas:** se guardan solo como hash con `bcryptjs`; el campo `passwordHash` nunca se devuelve en la API.
 - **Sesión:** al iniciar sesión el servidor emite un token JWT que el frontend envía en la cabecera `Authorization` con el formato `Bearer <token>`. La duración se define en `JWT_EXPIRES_IN` (propuesta: 1 día).
 - **Roles:** `student` y `admin`. Un middleware verifica el token y otro verifica el rol permitido en cada ruta.
-- **Rutas públicas:** `/api/health` e inicio de sesión. El registro **no es público**: solo el administrador crea usuarios. El resto exige token. Por eso la verificación se aplica **por grupo de rutas** y no a todo `/api` a la vez.
+- **Rutas públicas:** `/api/health`, inicio de sesión y la lista de carreras (`/api/catalog/careers`). El registro **no es público**: solo el administrador crea usuarios. El resto exige token. Por eso la verificación se aplica **por grupo de rutas** y no a todo `/api` a la vez.
 - **Validación en servidor:** nunca se confía en las validaciones del navegador.
 
 ## 5. Formato de respuestas y códigos HTTP
@@ -158,7 +160,7 @@ El archivo `.env` **no se sube** a Git; se sube `.env.example`, sin valores real
 | Paginación del catálogo | Con o sin paginación | Pendiente |
 | Archivo de entrada del servidor | Mantener `app.js` y `server.js`, o unir en `index.js` como el ejemplo de clase | Consultar al ingeniero |
 | Librería de validación | Validaciones propias o `express-validator` | Pendiente |
-| Roles que puede crear el administrador | Solo estudiantes, o también administradores | Consultar al ingeniero |
+| Roles que crea el administrador | Solo estudiantes: el servidor asigna siempre el rol `student` | Aplicado |
 | Variable de conexión | `MONGO_URI` en el servidor, en `initDb.js` y en el seed | Aplicado |
 | Extras de la rúbrica | PDF del comprobante, filtros avanzados, despliegue | Decidir al terminar los obligatorios |
 
