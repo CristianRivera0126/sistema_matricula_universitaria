@@ -2,7 +2,7 @@
 
 **Sistema Integral de Matrícula Universitaria** · Proyecto integrador de Desarrollo Web
 
-Equipo: Magnifico · Integrantes: { Cristian David Rivera, Dennis Joseth Flores, Victos Gálvez} 
+**Equipo:** Magnificos · **Integrantes:** Cristian David Rivera Cáceres (cuenta 20191004778), Dennis Joseth Flores Herrera (cuenta 20221002309) y Victor Andres Galves (cuenta 20211023212) · **Versión 3** · **Fecha:** 6 de diciembre de 2026
 
 ## 1. Problema
 
@@ -30,13 +30,14 @@ Construir una aplicación web full stack que resuelva el flujo académico de mat
 
 ### 3.1 Incluye
 
-- Registro, inicio y cierre de sesión, y perfil del estudiante.
+- Inicio y cierre de sesión, y perfil del usuario (datos personales y cambio de contraseña, con opción de mostrar u ocultar la contraseña).
+- Creación de cuentas de usuario por el administrador: no existe registro público.
 - Catálogo de asignaturas y secciones con búsqueda y filtros.
 - Catálogo de docentes, que se asignan a las secciones (dato de consulta, cargado con el seed).
 - Selección provisional y confirmación de matrícula con validación de reglas.
 - Consulta de matrícula, retiro de asignaturas y comprobante actualizado.
 - Historial de matrículas y retiros.
-- Administración de asignaturas y secciones (crear, consultar, actualizar y desactivar), con asignación de docente a cada sección, y reportes básicos.
+- Administración de asignaturas y secciones (crear, consultar, actualizar y desactivar), con asignación de docente a cada sección, consulta de estudiantes y matrículas, reporte de ocupación de cupos y apertura o cierre del período de matrícula.
 - Un período académico activo y configurable.
 
 ### 3.2 No incluye
@@ -54,13 +55,14 @@ Construir una aplicación web full stack que resuelva el flujo académico de mat
 - El límite de créditos y las fechas de matrícula y retiro son configurables (límite propuesto: 18 créditos).
 - Las reglas de negocio se validan en el backend; la validación en el navegador es solo una ayuda.
 - Primero se completan los requisitos obligatorios; las funciones extra no los sustituyen.
+- Solo el administrador crea cuentas de usuario (observación del ingeniero): el estudiante no puede registrarse por su cuenta.
 
 ## 4. Actores
 
 | Actor | Descripción | Responsabilidades principales |
 | --- | --- | --- |
-| Estudiante | Persona que se matricula en el período activo. | Registrarse e iniciar sesión; consultar y actualizar su perfil; consultar la oferta; armar su selección provisional; confirmar matrícula; consultar su matrícula y créditos; retirar asignaturas dentro del plazo; descargar el comprobante; consultar su historial. |
-| Administrador académico | Persona que gestiona la oferta y el período. | Iniciar sesión con rol administrativo; crear, consultar, actualizar y desactivar asignaturas; crear secciones y asignar docente (elegido de una lista), horario, aula, cupo y créditos; consultar estudiantes, matrículas y ocupación de cupos; activar o cerrar el período de matrícula; consultar reportes básicos. |
+| Estudiante | Persona que se matricula en el período activo. | Iniciar sesión; consultar y actualizar su perfil y cambiar su contraseña; consultar la oferta; armar su selección provisional; confirmar matrícula; consultar su matrícula y créditos; retirar asignaturas dentro del plazo; descargar el comprobante; consultar su historial. |
+| Administrador académico | Persona que gestiona la oferta y el período. | Iniciar sesión con rol administrativo; crear cuentas de usuario; crear, consultar, actualizar y desactivar asignaturas; crear secciones y asignar docente (elegido de una lista), horario, aula, cupo y créditos; consultar estudiantes, matrículas y ocupación de cupos; activar o cerrar el período de matrícula; consultar reportes básicos. |
 | Docente | Persona que dicta una sección. | No es un actor del sistema: no inicia sesión ni realiza acciones. Existe como dato de catálogo asignado a las secciones y se muestra al estudiante en la información de cada sección. |
 
 ## 5. Requisitos funcionales
@@ -69,7 +71,7 @@ Todos son obligatorios. La última columna indica el hito del tablero de Trello 
 
 | ID | Nombre | Descripción | Actor | Hito |
 | --- | --- | --- | --- | --- |
-| RF-01 | Registro | Crear cuenta con nombre, apellidos, correo institucional, número de cuenta, carrera y contraseña. Correo y número de cuenta únicos. | Estudiante | H4 |
+| RF-01 | Registro | El administrador crea la cuenta del usuario con nombre, apellidos, correo institucional, número de cuenta, carrera y contraseña. Correo y número de cuenta únicos. No existe registro público. | Administrador | H4 |
 | RF-02 | Validación de acceso | Iniciar sesión y mostrar mensajes claros ante credenciales incorrectas. | Estudiante, Administrador | H4 |
 | RF-03 | Seguridad de sesión | Las rutas privadas requieren autenticación; el backend identifica al usuario y su rol. | Todos | H4 |
 | RF-04 | Catálogo académico | Consultar asignaturas y secciones disponibles, con búsqueda por código o nombre y filtros básicos. | Estudiante | H5 |
@@ -80,7 +82,7 @@ Todos son obligatorios. La última columna indica el hito del tablero de Trello 
 | RF-09 | Consulta de matrícula | Consultar las asignaturas confirmadas y el total de créditos. | Estudiante | H5 |
 | RF-10 | Retiro de asignatura | Solicitar el retiro dentro del plazo y si se cumplen las reglas, con confirmación previa. | Estudiante | H5 |
 | RF-11 | Actualización de comprobante | Tras un retiro autorizado, el comprobante refleja las asignaturas vigentes y el estado actualizado. | Estudiante | H6 |
-| RF-12 | Administración | Gestionar asignaturas y secciones mediante operaciones CRUD, asignando a cada sección un docente elegido de una lista. | Administrador | H6 |
+| RF-12 | Administración | Gestionar asignaturas y secciones mediante operaciones CRUD, asignando a cada sección un docente elegido de una lista. Consultar estudiantes, matrículas y la ocupación de cupos, y abrir o cerrar el período de matrícula. | Administrador | H6 |
 | RF-13 | Control de cupos | No permitir más matriculados que el cupo máximo de una sección. | Sistema | H5 |
 | RF-14 | Historial | Conservar un registro de matrículas y retiros para consultar los movimientos del estudiante. | Estudiante | H5 |
 | RF-15 | Manejo de errores | Informar errores de validación, conflictos, falta de cupo y fallos de comunicación sin bloquear la interfaz. | Sistema | H5 |
@@ -116,6 +118,7 @@ Se validan en el backend. Las violaciones de reglas se responden con un conflict
 | RN-10 | El total de créditos y el comprobante se recalculan después de cada cambio. |
 | RN-11 | Las operaciones sobre cupos evitan sobreasignaciones por concurrencia. |
 | RN-12 | El administrador no elimina físicamente información referenciada por matrículas ni por secciones: la desactiva. |
+| RN-13 | No se puede matricular una asignatura que el estudiante ya aprobó. |
 
 Parámetros configurables: máximo de créditos, fechas de matrícula y retiro, y estado abierto o cerrado del período.
 
@@ -134,8 +137,17 @@ Parámetros configurables: máximo de créditos, fechas de matrícula y retiro, 
 
 - **Sección sin cupo:** el sistema rechaza la operación y no modifica la matrícula.
 - **Choque de horario o créditos excedidos:** el sistema rechaza e indica la causa.
+- **Asignatura ya aprobada:** el sistema rechaza la selección (409) e indica la asignatura (RN-13).
 - **Retiro:** si está dentro del plazo y el estudiante lo confirma, se actualizan matrícula, créditos, cupos, historial y comprobante; si está fuera del plazo, se rechaza.
 - **Falla de comunicación con la API:** la interfaz informa el error y permite reintentar.
+
+### 8.3 Administración
+
+1. El administrador inicia sesión y entra a su pantalla inicial, con el menú de administración.
+2. Crea las cuentas de los estudiantes (pantalla Crear usuario).
+3. Prepara la oferta: crea o edita asignaturas y secciones del período abierto, eligiendo el docente de una lista. Al crear una sección, los cupos libres son iguales al cupo máximo; al editar el cupo, los libres se recalculan y no se puede bajar de la cantidad de matriculados.
+4. Consulta estudiantes, matrículas y el reporte de ocupación de cupos.
+5. Cierra el período cuando termina la matrícula: mientras está cerrado, las rutas del estudiante responden 409. Puede reabrirlo.
 
 ## 9. Pantallas y requisitos que cubren
 
@@ -144,7 +156,7 @@ Los mockups móviles están en Figma: https://www.figma.com/design/iN0gilIMjohzS
 | Pantalla | Requisitos |
 | --- | --- |
 | Inicio de sesión | RF-02, RF-03 |
-| Registro | RF-01 |
+| Crear usuario (solo administrador) | RF-01 |
 | Inicio | RF-09 (resumen de créditos y clases) |
 | Explorar | RF-04, RF-05 |
 | Selección provisional | RF-06 |
@@ -152,8 +164,10 @@ Los mockups móviles están en Figma: https://www.figma.com/design/iN0gilIMjohzS
 | Mi matrícula | RF-09, RF-10 |
 | Comprobante | RF-08, RF-11 |
 | Historial | RF-14 |
-| Mi perfil | Perfil del estudiante |
-| Administración | RF-12 y reportes básicos |
+| Mi perfil | Perfil del usuario y cambio de contraseña |
+| Administración · Asignaturas | RF-12 |
+| Administración · Secciones | RF-12, RF-13 |
+| Administración · Período y reportes | RF-12 y reportes básicos |
 
 ## 10. Entidades principales
 
@@ -177,3 +191,16 @@ El detalle de campos y relaciones está en el documento del modelo de datos (`02
 | Tiempo limitado del equipo | Priorizar los requisitos obligatorios y dejar las funciones extra para el final. |
 | Gestos móviles del diseño difíciles de implementar en web | Ofrecer siempre una alternativa con botones y decidir en la revisión de diseño. |
 | Cambios de reglas por parte del docente de la clase | Mantener las reglas centralizadas y configurables. |
+| Cambio de requisito: solo el administrador crea usuarios | La ruta de registro del backend exige token y rol administrador, se retiró el enlace de registro del inicio de sesión y se agregó la pantalla Crear usuario. |
+
+## 12. Pendientes por confirmar con el ingeniero
+
+- Qué roles puede crear el administrador: solo estudiantes, o también otros administradores.
+
+## 13. Cambios de la versión 3
+
+- Datos del equipo en el encabezado.
+- El registro pasa a ser una función del administrador (RF-01) y se retira el registro público.
+- Nueva regla RN-13 (asignatura ya aprobada).
+- RF-12 ampliado: consulta de estudiantes y matrículas, reporte de ocupación y apertura o cierre del período.
+- Pantallas de administración, Mi perfil con cambio de contraseña y flujo 8.3 del administrador.

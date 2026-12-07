@@ -2,7 +2,7 @@
 
 **Sistema Integral de Matrícula Universitaria** · Hito 1
 
-Equipo: Magnifico 
+**Equipo:** Magnificos · **Integrantes:** Cristian David Rivera Cáceres (cuenta 20191004778), Dennis Joseth Flores Herrera (cuenta 20221002309) y Victor Andres Galves (cuenta 20211023212) · **Versión 2** · **Fecha:** 6 de diciembre de 2026
 
 Este documento define las reglas de negocio, dónde se validan y cómo responde el sistema cuando se incumplen. Las reglas viven en **un solo lugar del backend** (el servicio `rules`) y las usan por igual la selección, la confirmación y el retiro. Así una regla se escribe, se prueba y se corrige una sola vez.
 
@@ -29,6 +29,7 @@ Este documento define las reglas de negocio, dónde se validan y cómo responde 
 | RN-10 | El total de créditos y el comprobante se recalculan tras cada cambio | `items`, `totalCredits` | (lo hace el sistema) | RF-08, RF-11 |
 | RN-11 | Los cupos se descuentan sin sobreasignaciones por concurrencia | Operación atómica sobre `sections` | La sección ya no tiene cupos disponibles | RF-13 |
 | RN-12 | No se elimina físicamente información que otras colecciones referencian | `isActive` y `status` | (se desactiva en lugar de borrar) | RF-12 |
+| RN-13 | No se puede matricular una asignatura que el estudiante ya aprobó | `subjects` de la sección, `users.approvedSubjectIds` | Ya aprobaste la asignatura (código) | RF-07 |
 
 ## 3. Detalle de las reglas de cálculo
 
@@ -37,6 +38,8 @@ Este documento define las reglas de negocio, dónde se validan y cómo responde 
 **Choque de horario (RN-05).** Cada sección guarda su horario como bloques con un día (1 = lunes) y minutos desde la medianoche. Dos bloques chocan cuando son del mismo día y se cruzan, es decir, cuando cada uno empieza antes de que el otro termine. Si un bloque termina exactamente cuando empieza otro, **no** hay choque. Se compara cada bloque de la sección nueva contra los de cada sección confirmada.
 
 **Prerrequisitos (RN-06).** Todos los prerrequisitos de la asignatura deben estar en la lista de asignaturas aprobadas del estudiante. Si la asignatura no tiene prerrequisitos, la regla se cumple.
+
+**Asignatura ya aprobada (RN-13).** Se compara la asignatura de la sección con la lista de asignaturas aprobadas del estudiante. Si ya está aprobada, se rechaza con 409 al agregarla a la selección y también al evaluar o confirmar. La función se llama `reglaYaAprobada`.
 
 **Cupos (RN-04, RN-07 y RN-11).** Es la única regla que modifica datos: se descuenta un cupo con una operación atómica que solo se aplica si todavía quedan cupos. Si no se aplicó, no había cupo. Al retirar se devuelve el cupo, sin superar el máximo de la sección.
 
@@ -57,7 +60,7 @@ El descuento de cupos va **al final**, porque es el único paso que modifica dat
 
 1. El estudiante tiene sesión y el rol correcto.
 2. La sección existe, está activa y el período está abierto (RN-02).
-3. No es una sección duplicada (RN-01).
+3. No es una sección duplicada (RN-01) ni una asignatura ya aprobada (RN-13).
 4. Cumple los prerrequisitos (RN-06).
 5. No supera los créditos máximos (RN-03).
 6. No hay choque de horario (RN-05).
@@ -77,7 +80,7 @@ El descuento de cupos va **al final**, porque es el único paso que modifica dat
 | Retiro permitido | RN-08, RN-10 |
 | Generar el comprobante | RN-10 |
 
-Casos adicionales recomendados, que no están entre los 13 obligatorios: sección o período no disponible (RN-02), prerrequisitos sin cumplir (RN-06) y dos solicitudes simultáneas por el último cupo (RN-11).
+Casos adicionales recomendados, que no están entre los 13 obligatorios: sección o período no disponible (RN-02), prerrequisitos sin cumplir (RN-06), asignatura ya aprobada (RN-13) y dos solicitudes simultáneas por el último cupo (RN-11).
 
 ## 7. Retiro
 
@@ -89,3 +92,28 @@ Al retirar una asignatura:
 4. Se devuelve el cupo a la sección, sin superar el máximo.
 5. Se recalcula el total de créditos (RN-10) y se registra el evento `WITHDRAWN` en el historial.
 6. El comprobante refleja de inmediato las asignaturas vigentes.
+
+## 8. Cobertura en Postman
+
+La carpeta `03 Matrícula` de la colección prueba las reglas con la base recién sembrada:
+
+| Regla | Request de Postman | Resultado esperado |
+| --- | --- | --- |
+| RN-01 | Sección duplicada → 409 (RN-01) | 409 |
+| RN-13 | Asignatura ya aprobada → 409 (RN-13) | 409 |
+| RN-04 | Confirmar sección llena → 409 (RN-04) | 409 |
+| RN-05 | Confirmar con choque de horario → 409 (RN-05) | 409 |
+| RN-03 | Confirmar superando créditos → 409 (RN-03) | 409 |
+| RN-06 | Carlos confirma → 409 (RN-06 prerrequisitos) | 409 |
+| RN-09 y RN-10 | Confirmar matrícula con cupo → 200 y Mi matrícula (comprobante) | 200, código MAT-AAAA-###### y total de créditos |
+| RN-08 (dentro de plazo) | Retirar INF-301 (dentro de fecha) → 200 | 200, y el cupo regresa |
+| RN-08 (fuera de plazo) | Carpeta 05 Manual: Retirar fuera de fecha → 409 | 409; se prueba a mano cambiando `withdrawalDeadline` en Compass |
+
+Con el período cerrado por el administrador, las rutas del estudiante responden 409 (RN-02); la carpeta `04 Administración` lo comprueba al cerrar y reabrir el período.
+
+## 9. Cambios de la versión 2
+
+- Datos del equipo en el encabezado.
+- Nueva regla RN-13 y su función `reglaYaAprobada`.
+- Corrección en la regla de retiro (RN-08): la comparación usaba un campo mal escrito del período y rechazaba todos los retiros. Postman lo detectó y quedó corregido.
+- Sección de cobertura en Postman.
