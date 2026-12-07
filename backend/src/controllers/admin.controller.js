@@ -41,9 +41,53 @@ const desactivarAsignatura = async (req, res) => {
   }
 };
 
+const listarSecciones = async (req, res) => {
+  try {
+    const secciones = await adminService.listarSecciones(req.query);
+
+    responderOk(res, secciones, "Secciones obtenidas correctamente");
+  } catch (error) {
+    responderError(res, error);
+  }
+};
+
+const crearSeccion = async (req, res) => {
+  try {
+    const seccion = await adminService.crearSeccion(req.body || {});
+
+    responderOk(res, seccion, "Sección creada correctamente", 201);
+  } catch (error) {
+    responderError(res, error);
+  }
+};
+
+const editarSeccion = async (req, res) => {
+  try {
+    const seccion = await adminService.editarSeccion(req.params.id, req.body || {});
+
+    responderOk(res, seccion, "Sección actualizada correctamente");
+  } catch (error) {
+    responderError(res, error);
+  }
+};
+
+const desactivarSeccion = async (req, res) => {
+  try {
+    const seccion = await adminService.desactivarSeccion(req.params.id);
+
+    responderOk(res, seccion, "Sección desactivada correctamente");
+  } catch (error) {
+    responderError(res, error);
+  }
+};
+
 module.exports = {
   listarAsignaturas,
   crearAsignatura,
   editarAsignatura,
   desactivarAsignatura,
+  listarSecciones,
+  crearSeccion,
+  editarSeccion,
+  desactivarSeccion
 };
