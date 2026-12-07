@@ -56,8 +56,8 @@ const retirarAsignatura = async (req,res) => {
         const datos = await enrollmentsService.retirarAsignatura(req.usuario, (req.body || {}).sectionId);
 
         responderOk(res,datos, "Asignatura retirada correctamente");
-    } catch (eror){
-        responderError(res,error);
+    } catch (error){
+        responderError(res, error);
     }
 };
 
