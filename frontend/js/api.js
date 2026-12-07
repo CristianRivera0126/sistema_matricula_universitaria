@@ -23,13 +23,33 @@ function cerrarSesion() {
     window.location.href = "login.html"
 }
 
-// Si no hay sesión, manda al login. Se llama al inicio de las pantallas protegidas
+// Si no hay sesión, manda al login. Se llama al inicio de las pantallas
 function exigirSesion() {
     if (!obtenerToken()) {
         window.location.href = "login.html"
         return false
     }
     return true
+}
+
+//Pantallas del Admin
+function exigirAdmin(){
+    if(!exigirSesion()){
+        return false
+    }
+
+    const usuario = obtenerUsuario()
+    if (!usuario || usuario.role !== "admin") {
+        window.location,href = "inicio.html"
+        return false
+    }
+
+    return true
+}
+
+//Despues de iniciar Sesion
+function paginaInicial(usuario){
+    return usuario && usuario.role === "admin" ? "admin-asignaturas.html" : "inicio.html"
 }
 
 // Hace la petición de la API y devuelve data.datos
@@ -108,8 +128,7 @@ function formatearHorario(horario){
     .join(" . ")
 }
 
-//Barra de Navegación
-
+//Menú del Estudiante
 const MENU = [
     {id: "inicio", texto: "Inicio", icono: "bi-house", pagina: " inicio.html"},
     {id: "explorar", texto: "Explorar", icono: "bi-search", pagina: "explorar.html" },
@@ -119,13 +138,19 @@ const MENU = [
     { id: "historial", texto: "Historial", icono: "bi-clock-history", pagina: "historial.html" },
 ]
 
+// Menú del administrador
+const MENU_ADMIN = [
+    { id: "asignaturas", texto: "Asignaturas", icono: "bi-book", pagina: "admin-asignaturas.html" },
+    { id: "secciones", texto: "Secciones", icono: "bi-calendar3", pagina: "admin-secciones.html" },
+    { id: "periodo", texto: "Período y reportes", icono: "bi-bar-chart", pagina: "admin-periodo.html" },
+    { id: "usuarios", texto: "Crear usuario", icono: "bi-person-plus", pagina: "registro.html" },
+]
+
 //Dibuja la navbar
 
 function pintarNavbar(activa) {
     const usuario = obtenerUsuario()
-    const opciones = usuario && usuario.role === "admin"
-        ? [...MENU, { id: "usuarios", texto: "Crear usuario", icono: "bi-person-plus", pagina: "registro.html" }]
-        : MENU
+    const opciones = usuario && usuario.role === "admin" ? MENU_ADMIN : MENU
 
     const enlaces = opciones.map((opcion) => `
         <a href="${opcion.pagina}" class="btn btn-sm ${opcion.id === activa ? "btn-light" : "btn-outline-light"}">
