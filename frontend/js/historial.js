@@ -40,7 +40,7 @@ function crearEvento(evento) {
     const periodo = evento.periodId ? evento.periodId.name : "—"
 
     return `
-    <div class="item-card d-flex justify-content-between align-items-center gap-3">
+    <div class="item-card d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 gap-sm-3">
       <div class="d-flex align-items-center gap-3">
         <span class="evento-icono ${matricula ? "evento-matricula" : "evento-retiro"}">
           <i class="bi ${matricula ? "bi-plus-lg" : "bi-dash-lg"}"></i>
@@ -57,7 +57,7 @@ function crearEvento(evento) {
           </div>
         </div>
       </div>
-      <span class="badge ${matricula ? "text-bg-success" : "text-bg-danger"}">
+      <span class="badge align-self-start align-self-sm-center ${matricula ? "text-bg-success" : "text-bg-danger"}">
         ${signo}${escaparHtml(evento.creditsDelta)} créditos
       </span>
     </div>`
