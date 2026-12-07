@@ -20,4 +20,13 @@ router.post("/sections", adminController.crearSeccion);
 router.put("/sections/:id", adminController.editarSeccion);
 router.delete("/sections/:id", adminController.desactivarSeccion);
 
+// Período
+router.get("/periods", adminController.listarPeriodos);
+router.put("/periods/:id/status", adminController.cambiarEstadoPeriodo);
+
+// Consultas y reportes
+router.get("/students", adminController.listarEstudiantes);
+router.get("/enrollments", adminController.listarMatriculas);
+router.get("/reports/occupancy", adminController.reporteOcupacion);
+
 module.exports = router;

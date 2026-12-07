@@ -5,6 +5,8 @@ const AppError = require("../utils/AppError");
 const Section = require("../models/Section");
 const Teacher = require("../models/Teacher");
 const Period = require("../models/Period");
+const User = require("../models/User");
+const Enrollment = require("../models/Enrollment");
 
 const CAMPOS_CREAR = ["code", "name", "credits", "description", "careerIds", "prerequisiteIds"];
 const CAMPOS_EDITAR = [...CAMPOS_CREAR, "isActive"];
@@ -293,6 +295,105 @@ const desactivarSeccion = async (id) => {
   return seccion;
 };
 
+const listarPeriodos = async () => {
+  return Period.find().sort({ startDate: -1 }).lean();
+};
+
+// Abre o cierra un período. Solo puede haber uno abierto a la vez
+const cambiarEstadoPeriodo = async (id, estado) => {
+  validarId(id, "el período");
+
+  if (!["open", "closed"].includes(estado)) {
+    throw new AppError("El estado debe ser open o closed", 400);
+  }
+
+  const periodo = await Period.findById(id);
+  if (!periodo) {
+    throw new AppError("Período no encontrado", 404);
+  }
+
+  if (periodo.status === estado) {
+    throw new AppError(`El período ya está ${estado === "open" ? "abierto" : "cerrado"}`, 409);
+  }
+
+  if (estado === "open") {
+    const abierto = await Period.findOne({ status: "open" });
+    if (abierto) {
+      throw new AppError(`Ya hay un período abierto: ${abierto.name}`, 409);
+    }
+  }
+
+  periodo.status = estado;
+  await periodo.save();
+
+  return periodo.toObject();
+};
+
+const listarEstudiantes = async (filtros = {}) => {
+  const consulta = { role: "student" };
+
+  if (typeof filtros.q === "string" && filtros.q.trim() !== "") {
+    const patron = new RegExp(escaparRegex(filtros.q.trim()), "i");
+    consulta.$or = [{ firstName: patron }, { lastName: patron }, { email: patron }, { accountNumber: patron }];
+  }
+
+  return User.find(consulta)
+    .select("-passwordHash")
+    .populate("careerId", "code name")
+    .sort({ lastName: 1, firstName: 1 })
+    .lean();
+};
+
+// Matrículas del período abierto, con el resumen de cada estudiante
+const listarMatriculas = async () => {
+  const periodo = await Period.findOne({ status: "open" }).lean();
+  if (!periodo) {
+    return [];
+  }
+
+  const matriculas = await Enrollment.find({ periodId: periodo._id })
+    .populate("studentId", "firstName lastName email accountNumber")
+    .populate("items.subjectId", "code name")
+    .sort({ createdAt: -1 })
+    .lean();
+
+  return matriculas.map((matricula) => {
+    const confirmadas = matricula.items.filter((item) => item.status === "confirmed");
+
+    return {
+      _id: matricula._id,
+      code: matricula.code,
+      student: matricula.studentId,
+      totalCredits: matricula.totalCredits,
+      confirmadas: confirmadas.length,
+      seleccionadas: matricula.items.filter((item) => item.status === "selected").length,
+      asignaturas: confirmadas.map((item) => (item.subjectId ? item.subjectId.code : null)),
+    };
+  });
+};
+
+// Ocupación de cupos de cada sección del período abierto
+const reporteOcupacion = async () => {
+  const secciones = await listarSecciones();
+
+  return secciones.map((seccion) => {
+    const ocupados = seccion.capacity - seccion.availableSeats;
+
+    return {
+      sectionId: seccion._id,
+      subjectCode: seccion.subjectId ? seccion.subjectId.code : null,
+      subjectName: seccion.subjectId ? seccion.subjectId.name : null,
+      sectionCode: seccion.sectionCode,
+      teacher: seccion.teacherId ? `${seccion.teacherId.firstName} ${seccion.teacherId.lastName}` : null,
+      capacity: seccion.capacity,
+      ocupados,
+      availableSeats: seccion.availableSeats,
+      porcentaje: Math.round((ocupados * 100) / seccion.capacity),
+      isActive: seccion.isActive,
+    };
+  });
+};
+
 module.exports = {
   listarAsignaturas,
   crearAsignatura,
@@ -302,4 +403,9 @@ module.exports = {
   crearSeccion,
   editarSeccion,
   desactivarSeccion,
+  listarPeriodos,
+  cambiarEstadoPeriodo,
+  listarEstudiantes,
+  listarMatriculas,
+  reporteOcupacion
 };
